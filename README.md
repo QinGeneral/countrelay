@@ -1,0 +1,42 @@
+# CountRelay
+
+**Offline Shopify inventory reconciliation by SKU and location.** Start with a Shopify inventory export and a physical count. A second export can flag quantities that changed while people were counting.
+
+[Download the single HTML file](https://github.com/QinGeneral/countrelay/releases/latest/download/CountRelay.html) · [Download the complete kit](https://github.com/QinGeneral/countrelay/releases/latest/download/CountRelay-kit.zip) · [See the example files](sample/)
+
+> Use version 1.0.1 or later. Check the version in the footer. Earlier copies could miss a conflict between a count sheet and the opening export. If you have a previous copy, replace it and recheck the original files before making changes.
+
+## Eleven units in both reports. Two shelves still need attention.
+
+| SKU | Location | Starting on hand | Counted | Difference |
+| --- | --- | ---: | ---: | ---: |
+| KEY-06 | Main store | 8 | 6 | −2 |
+| KEY-06 | Warehouse | 3 | 5 | +2 |
+| **Total** | | **11** | **11** | **0** |
+
+Open the downloaded `CountRelay.html` in a desktop browser. The sample is already loaded. Search for `KEY-06` and open either row. A transfer, a misplaced box or a simple counting mistake could explain this. Recount both locations before changing the records.
+
+![CountRelay sample showing missed rows, a difference and a change during counting](docs/review.png)
+
+## Review your own stocktake
+
+1. Save a fresh **All states** inventory CSV from Shopify before the count. Keep the unedited original.
+2. Record absolute counts using [this blank template](sample/physical-count.csv). Keep SKUs as text, enter one row per SKU and location and leave uncounted items blank. Use 0 only after someone verifies there are no units.
+3. Choose **Use my files**. Select the original export and the physical count. If orders or receipts continued during counting, add a fresh export taken afterwards.
+4. Open **Needs review**. Export a review CSV or print a blind recount sheet. Select a row to see the source lines. No store is connected, and the tool cannot change a store.
+
+CSV and TSV files must be UTF-8. Each file supports up to 15 MB, 50,000 data rows and 128 columns. The tool works without network access when opened from a local file. Optional help and license links open external pages only when selected.
+
+### Field notes
+
+- [Run the ten-row exercise and check your answers](docs/stocktake.md)
+- [Why Shopify on hand can be higher than available](docs/on-hand.md)
+- [A Shopify inventory import finished but quantities look unchanged](docs/import-checklist.md)
+
+## Use and support
+
+Individual reconciliation, review reports, personal recount sheets and all built-in sample flows are free. A one-time **$39 USD** team license covers v1 shared use for one business, its staff and its locations, including adjustment exports for real stores. A **$119 USD** agency license covers one operator with up to five client businesses. [Request a PayPal invoice](https://countrelay.hanzhang.chatgpt.site/?ref=github#license) to use a paid license. There is no charge for a request. Read the [usage terms](LICENSE.md).
+
+Report reproducible issues with invented rows only. Never put store data, payment information, client details or unredacted screenshots in a public issue. [Private feedback](https://countrelay.hanzhang.chatgpt.site/?ref=github#feedback) is also available.
+
+This is an independent utility created with Codex AI assistance. No store credentials are required. Tests use synthetic exports. Live imports into a merchant account have not been verified.

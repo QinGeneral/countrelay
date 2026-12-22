@@ -1,0 +1,11 @@
+Handle,Title,Option1 Name,Option1 Value,SKU,Location,On hand (current),On hand (new)
+canvas-tote,Canvas tote,Title,Default Title,BAG-01,Main store,24,
+ribbed-beanie,Ribbed beanie,Title,Default Title,HAT-02,Warehouse,18,
+travel-flask,Travel flask,Title,Default Title,BTL-03,Main store,10,
+wool-socks,Wool socks,Title,Default Title,SOC-04,Warehouse,32,
+linen-cap,Linen cap,Title,Default Title,CAP-05,Main store,6,
+brass-keyring,Brass keyring,Title,Default Title,KEY-06,Main store,8,
+brass-keyring,Brass keyring,Title,Default Title,KEY-06,Warehouse,3,
+camp-mug,Camp mug,Title,Default Title,MUG-07,Warehouse,0,
+field-notes,Field notebook,Title,Default Title,PAD-08,Main store,7,
+wire-basket,Wire basket,Title,Default Title,BOX-09,Warehouse,21,

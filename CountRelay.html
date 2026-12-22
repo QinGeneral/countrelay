@@ -1,0 +1,1305 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="listedbyagent-verify" content="afa6fe00ef6497c303ff0dd95cc9e0ca">
+<link rel="canonical" href="https://countrelay.hanzhang.chatgpt.site/">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Reconcile a Shopify All states inventory CSV with a physical count by SKU and location. Spot missing items and moving stock, print a blind recount and review changes offline.">
+<title>CountRelay — Shopify inventory CSV stocktake review</title>
+<meta property="og:title" content="CountRelay — Review Shopify stock counts by location">
+<meta property="og:description" content="Compare two CSV files on your device. See missed counts, check for stock changes and export only the rows you review.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#075641">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20stroke%3D%22%23075743%22%20stroke-width%3D%222%22%20fill%3D%22none%22%20viewBox%3D%220%200%2024%2024%22%20aria-hidden%3D%22true%22%20focusable%3D%22false%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cpath%20d%3D%22M13%2013.74a2%202%200%200%201-2%200L2.5%208.87a1%201%200%200%201%200-1.74L11%202.26a2%202%200%200%201%202%200l8.5%204.87a1%201%200%200%201%200%201.74z%22%2F%3E%3Cpath%20d%3D%22m20%2014.285%201.5.845a1%201%200%200%201%200%201.74L13%2021.74a2%202%200%200%201-2%200l-8.5-4.87a1%201%200%200%201%200-1.74l1.5-.845%22%2F%3E%3C%2Fsvg%3E">
+<style>*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#06251e;--text:#13221f;--muted:#50645f;--green:#075743;--dark:#023d2f;--line:#bccfcb;--pale:#e7f0ed;--mint:#e3fbed;--focus:#16826a;--unit:clamp(1rem,1.37vw,1.28rem);--gutter:clamp(20px,4.08vw,64px);--r:10px;--ctrl:clamp(44px,3.15vw,48px)}
+body{margin:0;background:#fff;color:var(--text);font:400 var(--unit)/1.4 -apple-system,BlinkMacSystemFont,Inter,"Segoe UI",Arial,sans-serif;letter-spacing:-.018em;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0}h1,h2,h3,.brand,strong{color:var(--ink)}
+h1{font-size:clamp(2rem,3.55vw,3.36rem);line-height:1.1;letter-spacing:-.047em;font-weight:780}
+h2{font-size:1.32em;line-height:1.25;letter-spacing:-.033em}h3{font-size:1.06em}
+a,.textlink{color:var(--green);font-weight:650;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+button,.btn{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:.54em;background:none;line-height:1.2;border:0;padding:0;min-height:40px;text-decoration:none;cursor:pointer;transition:background-color .13s,color .13s,border-color .13s}
+button:hover,a:hover{color:var(--green)}button:hover:not(.primary):not(.outline):not(:disabled){background-color:#f2f8f6}
+button:disabled{opacity:.52;cursor:default}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+svg{width:1.23em;height:1.23em;display:inline-block;flex:none;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.wrap{width:calc(100% - 2 * var(--gutter));max-width:1370px;margin-inline:auto}
+header{border-bottom:1.5px solid #a8bfba}
+.top,nav,.brand,.intro,.strip,.strip span,.toolbar,.tools,.pager,.pager>div,.stats button span,.actions,.dialogTop,footer,footer>div,.choice,.fileLine,.titleLine{display:flex;align-items:center}
+.top{min-height:clamp(64px,5vw,75px);justify-content:space-between;padding-inline:.34em}
+.brand{font-size:clamp(1.62rem,2.55vw,2.4rem);font-weight:780;letter-spacing:-.04em;gap:.38em;line-height:1.12}
+.brand svg{color:#083c30;stroke-width:1.8}
+nav{gap:clamp(20px,3.1vw,49px);font-weight:530}
+.primary,.outline,.btn{border-radius:calc(var(--r) - 1px);border:1.5px solid var(--green);min-height:var(--ctrl);padding:.37em .82em;color:var(--dark);font-weight:600;background:white}
+.primary{color:white;background:var(--green);padding-inline:1.12em}
+.primary:hover:not(:disabled){background:var(--dark);color:#fff;border-color:var(--dark)}
+.outline:hover:not(:disabled),.btn:hover{background:#ecf8f4;color:var(--green)}
+.primary svg,.outline svg{stroke-width:2.2}
+nav .outline{border:2px solid var(--dark);gap:.6em;min-height:44px;font-size:.96em}
+.intro{justify-content:space-between;margin:clamp(27px,2.42vw,37px) .3em clamp(24px,2.1vw,32px);gap:1.25em}
+.intro p{margin-top:.24em;font-size:clamp(1.04rem,1.58vw,1.47rem);letter-spacing:-.02em;line-height:1.38}
+.cta{font-size:clamp(1.07rem,1.58vw,1.46rem);min-height:clamp(50px,3.95vw,59px);gap:.92em;white-space:nowrap;transform:translateY(.24em)}
+.tray,.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1.5px solid var(--line);border-radius:var(--r);overflow:hidden}
+.tray button{min-width:0;justify-content:start;text-align:left;gap:clamp(13px,1.38vw,21px);padding:.82em clamp(18px,1.9vw,30px);min-height:clamp(80px,6.45vw,98px)}
+.tray button+button,.stats button+button{border-left:1.5px solid var(--line)}
+.tray button>span:nth-child(2){flex:1;min-width:0}
+.tray button>b,.tray b,.tray small{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.tray b{font-size:1.09em;font-weight:670;letter-spacing:-.027em;color:#0b1613}
+.tray small{font-size:.96em;line-height:1.25;margin-top:.16em;color:#424c49}
+.tray button>svg,.strip svg,.stats svg,.doc svg{color:var(--dark)}
+.tray button>svg{width:1.32em;height:1.32em;margin-right:.38em}
+.doc{display:grid;place-items:center;width:3.05em;height:2.86em;background:var(--mint);border-radius:10px}
+.doc svg{width:1.96em;height:1.96em;stroke-width:1.8}
+.strip{gap:clamp(16px,2.6vw,40px);min-height:2.96em;margin-inline:.21em;font-size:.932em}
+.strip span,.strip button{gap:.65em}
+.strip b{margin-left:auto;color:var(--green);font-weight:580}
+#notices:not(:empty){margin:.48em 0 1em}
+.notice{font-size:.94em;background:#fff6e7;padding:12px 16px;border-radius:8px;color:#673b16;overflow-wrap:anywhere}
+.notice+.notice{margin-top:8px}
+.stats{grid-template-columns:1.04fr .96fr 1.03fr 1.01fr;padding-block:clamp(12px,1.05vw,16px);margin-top:clamp(13px,1.32vw,20px)}
+.stats button{flex-direction:column;gap:.57em;min-width:0;align-items:start;padding:.08em .7em .1em clamp(22px,3.2vw,50px);min-height:clamp(76px,6.5vw,98px);text-align:left;justify-content:center}
+.stats button:first-child{padding-left:clamp(20px,2.45vw,39px)}
+.stats button span{gap:.8em}
+.stats button svg{width:1.46em;height:1.46em}
+.stats strong{margin-left:1.105em;line-height:1.07;font-size:clamp(1.75rem,2.65vw,2.5rem);font-weight:730;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.toolbar{justify-content:space-between;gap:16px;margin:clamp(23px,1.68vw,26px) -.12em clamp(19px,1.54vw,23px)}
+.tabs{display:flex;gap:1.08em;box-shadow:inset 0 -1px var(--line)}
+.tabs button{font-size:1.065em;min-height:calc(var(--ctrl) + 3px);position:relative;padding:0 .56em .32em;font-weight:460;white-space:nowrap}
+.tabs button[aria-pressed=true]{color:var(--ink);font-weight:710}
+.tabs button[aria-pressed=true]:after{content:"";height:5px;background:var(--green);position:absolute;bottom:-1px;left:0;right:0;border-radius:4px}
+.tools{gap:clamp(12px,1.28vw,20px);width:min(52%,688px);font-size:.96em;min-width:0}
+.tools .primary{flex:none;height:var(--ctrl);font-weight:650}
+.inputWrap,.selectWrap{display:flex;position:relative;align-items:center;flex:1.28;min-width:0}
+.selectWrap{flex:1}
+.inputWrap svg,.selectWrap svg{position:absolute;left:.8em;pointer-events:none;color:var(--muted);width:1.13em;height:1.13em}
+.selectWrap svg{color:var(--ink);left:auto;right:.72em}
+input:not([type=checkbox]),select,textarea{width:100%;min-width:0;border:1.5px solid var(--line);border-radius:9px;background:#fff;min-height:var(--ctrl);padding:.53em .8em;color:var(--text);letter-spacing:-.012em}
+input::placeholder{color:#475452}select{appearance:none;padding-right:2.1em;text-overflow:ellipsis;cursor:pointer}
+.inputWrap input[type=search]{padding-left:2.48em}
+.tablewrap,.filePreview{overflow:auto;background:white;border:1.5px solid var(--line);border-radius:8px}
+table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:.98em;text-align:right;font-variant-numeric:tabular-nums}
+th{font-size:.794em;text-transform:uppercase;font-weight:670;letter-spacing:.065em;background:var(--pale);color:#112c2b}
+th,td{padding:0 1.2em 0 .45em;overflow-wrap:anywhere}
+th{height:2.57em;padding-right:1.5em}
+th:nth-child(1),th:nth-child(2),td:nth-child(1),td:nth-child(2),th:nth-child(7),td:nth-child(7){text-align:left}
+th:first-child{width:23.5%;padding-left:1.4em}td:first-child{padding-left:1.25em}
+th:nth-child(2){width:14%}th:nth-child(3){width:10%}th:nth-child(4){width:11.25%}th:nth-child(5){width:11.3%}th:nth-child(6){width:8.2%}
+th:nth-child(7),td:nth-child(7){padding-left:2.8%;padding-right:0}
+th:last-child,td:last-child{width:4.2%;padding:0;text-align:center}
+td{height:clamp(56px,3.76vw,62px);border-top:1px solid #ccdad7;line-height:1.2}
+tbody tr[data-id]{cursor:pointer}
+tbody tr[data-id]:hover{background:#f7fbfa}
+td b,td small{display:block;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+td b{font-weight:610;color:#111b19}td small{font:400 .822em/1.25 ui-monospace,SFMono-Regular,Consolas,monospace;color:#49615a;letter-spacing:.01em}
+.tag{display:inline-block;font-weight:500;background:#ebedec;color:#212826;font-size:.93em;border-radius:10px;padding:.28em .86em;line-height:1.23;white-space:nowrap}
+.tag.missed,.tag.unknown,.tag.invalid,.tag.collision,.tag.duplicate{background:#ffdfb5;color:#60320a}
+.tag.moved{background:#e7dcff;color:#292044}
+.tag.adjust{background:#ccedef;color:#0c3234}
+.tag.invalid,.tag.collision,.tag.duplicate{background:#ffe1db;color:#852b19}
+.icon{width:40px;height:40px;color:var(--ink);border-radius:7px}
+.pager{padding:.98em 0 1.25em;justify-content:space-between;font-size:.94em;line-height:1.25}
+.pager>div{gap:.76em}.pager button{min-width:2.15em;min-height:2.15em;gap:.2em;font-size:.95em;padding:.32em .73em;border:1.5px solid var(--line);border-radius:8px}
+.pager button[aria-current]{color:#fff;font-weight:620;background:var(--green);border-color:var(--green)}
+.pager button svg{width:.86em;height:.86em}
+#refinement:empty{display:none}#refinement{margin:-.3em 0 .75em}#refinement button{font-size:.9em;min-height:34px}
+td.empty{text-align:center!important;width:100%!important;padding:2em}
+.learn{border-top:1px solid var(--line);padding:2.1em .24em;display:grid;grid-template-columns:1fr 1fr;gap:6%;margin-top:1.25em;font-size:.91em}
+.learn p{line-height:1.58;color:#405651;margin:.62em 0 1em;max-width:60ch}
+footer{justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:1.5em 0 2em;font-size:max(14px,.81em);color:var(--muted)}
+footer div,.actions{gap:.88em;flex-wrap:wrap}
+.actionNote{font-size:.88em;color:var(--muted)}
+dialog{max-height:92dvh;width:min(92%,610px);max-width:94vw;border:0;border-radius:17px;box-shadow:0 20px 90px #001e1840;padding:0;color:var(--text);font-size:1.015rem;line-height:1.5}
+dialog.wide{width:min(94%,800px)}dialog::backdrop{background:#05231f70}
+body:has(dialog[open]){overflow:hidden}
+.dialogTop,.dialogBody{padding:20px 26px}
+.dialogTop{position:sticky;top:0;z-index:1;background:white;border-bottom:1px solid #d7e2e0;justify-content:space-between;gap:12px;padding-block:14px}
+.dialogTop h2{font-size:1.48em}
+.dialogBody{padding-bottom:26px;overflow-wrap:anywhere}
+.dialogBody p{margin:.3em 0 1em}
+.dialogBody h3{margin-top:1.2em;margin-bottom:.36em}
+.dialogBody>:first-child{margin-top:0}.dialogBody>:last-child{margin-bottom:0}
+.dialogBody .actions{margin-top:18px;gap:12px}
+.dialogBody label:not(.choice){display:block;margin:.9em 0 .4em;font-weight:600}
+.dialogBody .selectWrap{display:flex;margin-top:4px}
+.dialogBody textarea{height:102px;resize:vertical}
+.dialogBody .primary,.dialogBody .outline,.dialogBody .btn{min-height:43px;font-size:1rem}
+.dialogBody a.textlink{text-decoration:underline}
+.dialogBody small{font-size:.88em;color:var(--muted)}
+.fileLine{display:flex;border:1px solid var(--line);padding:.72em;border-radius:10px;gap:13px;margin:.63em 0}
+.fileLine>div{flex:1;min-width:0}
+.fileLine span,.fileLine small{display:block;line-height:1.36}
+.fileLine .doc{display:grid;width:2.55em;height:2.55em}
+.fileLine .doc svg{width:1.55em;height:1.55em}
+.fileLine button{flex-shrink:0}
+.fileLine.drag{outline:3px solid var(--focus);background:var(--mint)}
+.mapping,.details{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1em}
+.details{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 1em}
+.details div{border-bottom:1px solid #e2eae6;padding:10px 0}
+.details dd{margin:0;font-weight:650}
+.details dt{color:var(--muted);font-size:.9em}
+.titleLine{gap:.75em;justify-content:space-between}
+.choice{align-items:start;gap:10px;cursor:pointer;margin:.72em 0}
+.choice input{width:19px;height:19px;margin:3px 0 0;flex:none;accent-color:var(--green)}
+.verify{margin:.8em 0;border:1px solid var(--line);border-radius:9px;padding:0 12px;max-height:245px;overflow:auto}
+.error{color:#8b2b21;margin:.8em 0;font-weight:500}
+.error:empty{display:none}
+.filePreview{max-height:42vh;margin:1em 0}.filePreview table{min-width:100%;width:max-content;table-layout:auto;text-align:left;font-size:14px}
+.filePreview th,.filePreview td{width:auto;max-width:320px;height:auto;padding:8px 12px;text-align:left;text-transform:none;letter-spacing:0;white-space:pre-wrap}
+.filePreview th{position:sticky;top:0}.fine{color:var(--muted);font-size:.92em}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:4;padding:12px 19px;max-width:92%;font-size:1rem;border-radius:10px;color:#fff;background:var(--ink);box-shadow:0 5px 16px #062c2426}
+[hidden]{display:none!important}
+@media(max-width:1130px){
+ .tools{width:53%;gap:10px}.tabs{gap:.48em}.stats button{padding-left:1.65em}
+ .tabs button{padding-inline:.44em}.stats button span{gap:.55em}.stats strong{margin-left:1.05em}
+ .tools .primary{padding-inline:.85em}main table{min-width:900px}
+ .tray button{padding-inline:1em;gap:.75em}.tray button>svg{margin-right:0}
+}
+@media(max-width:935px){
+ .toolbar{align-items:stretch;flex-direction:column}.tools{width:100%}.tabs{align-self:start;gap:1em}
+ .stats button span{align-items:center}.stats strong{margin-left:0;font-size:1.85em}
+ .stats button,.stats button:first-child{padding-left:1em;justify-content:space-between}
+ .stats{grid-template-columns:1fr 1fr 1.32fr 1.15fr}.tray button{padding:.75em;gap:.57em}.doc{width:2.35em;height:2.35em}.doc svg{width:1.42em;height:1.42em}
+ .tray b{font-size:1em}.tray small{font-size:.875em}.intro{margin-inline:0}
+}
+@media(max-width:740px){
+ :root{--gutter:18px;--ctrl:43px}
+ .top{flex-wrap:wrap;padding:10px 0;gap:5px}.brand{font-size:1.52rem}nav{gap:12px;font-size:.93rem}nav .outline{padding:.4em .66em;min-height:37px;font-size:1em;gap:6px}
+ .intro{display:block;margin:21px 0 18px}.intro h1{font-size:2rem}.intro p{font-size:1rem;margin-top:7px}
+ .cta{margin-top:16px;transform:none;min-height:45px;width:100%;font-size:1.05em}
+ .tray{grid-template-columns:1fr}.tray button{min-height:55px;padding:8px 14px;gap:13px}
+ .tray button+button{border:0;border-top:1px solid #d6e3df}
+ .tray button>span:nth-child(2){display:flex;align-items:center;justify-content:space-between;gap:10px}
+ .tray b{flex:none;font-size:.96em}.tray small{font-size:.87em}
+ .strip{font-size:.86rem;gap:12px;margin:3px 0}
+ .strip span,.strip button{gap:6px}.strip svg{width:1.1em;height:1.1em}
+ .stats{grid-template-columns:1fr 1fr;padding-block:0;margin-top:10px}
+ .stats button,.stats button:first-child{padding:12px;font-size:.92em;gap:.4em;min-height:74px}
+ .stats button:nth-child(3){border-left:0}.stats button:nth-child(n+3){border-top:1px solid #d2dfdc}
+ .stats button>span{gap:7px;line-height:1.23}.stats button svg{width:1.3em;height:1.3em}
+ .stats strong{font-size:1.57rem;margin-left:1.05em}
+ .toolbar{margin:17px 0 13px;gap:13px}.tabs{width:100%;justify-content:space-between;gap:3px}
+ .tabs button{font-size:1rem;min-height:40px;padding:0 .23em .32em}
+ .tabs button[aria-pressed=true]:after{height:4px}.tools{gap:8px;flex-wrap:wrap;font-size:.93rem}
+ .inputWrap{flex-basis:100%}.selectWrap{flex:auto;max-width:calc(100% - 118px)}
+ .tools .primary{margin-left:auto;font-size:1em;width:110px}
+ .pager{flex-wrap:wrap;gap:12px;font-size:.875rem}.pager>div{gap:6px}.pager button{min-width:34px;min-height:37px}
+ main table{min-width:740px;font-size:15px}main th,main td{padding-inline:7px}main th:first-child,main td:first-child{padding-left:11px;width:21%}main th:nth-child(7),main td:nth-child(7){padding-left:2%}
+ .learn{grid-template-columns:1fr;gap:24px;margin-top:1em;font-size:1rem}footer{display:block;line-height:1.55;padding:1em 0}
+ .dialogTop,.dialogBody{padding:14px 16px}.dialogBody{padding-bottom:20px}.dialogTop h2{font-size:1.27em}.mapping{grid-template-columns:1fr;gap:0}
+ .fileLine .doc{display:none}.fileLine{gap:7px;padding:10px}.fileLine .outline{padding-inline:10px}
+}
+@media(max-width:580px){.top{display:block;padding-top:14px}nav{margin-top:9px;justify-content:space-between}.strip{flex-wrap:wrap;gap:4px 9px}.strip span{flex:1}.strip button{font-size:.95em}.tray button>span:nth-child(2){display:block}}
+@media(max-width:370px){:root{--gutter:12px}.stats button,.stats button:first-child{padding:9px 7px}.strip span svg{display:none}.strip{font-size:13px}.tabs button{font-size:.9rem}.fileLine{flex-wrap:wrap}.stats strong{margin-left:0}nav{gap:5px}nav .outline svg{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media(min-width:1131px){
+ body{letter-spacing:-.005em}
+ .brand{letter-spacing:-.016em;font-size:clamp(1.63rem,2.66vw,2.5rem)}
+ nav button:not(.outline){font-weight:490}
+ h1{letter-spacing:-.024em;font-size:clamp(2.1rem,3.63vw,3.42rem)}
+ .intro{margin-bottom:clamp(23px,1.92vw,31px)}
+ .intro p{letter-spacing:.001em;font-size:clamp(1.1rem,1.65vw,1.535rem);margin-top:.14em}
+ .cta{padding-inline:1.24em}
+ .stats button{padding-bottom:.5em}
+ .stats strong{letter-spacing:-.028em}
+ .tabs button{padding-inline:.61em;font-size:1.1em}
+ .tabs{gap:1.22em}
+ td small{font-family:"SFMono-Regular",Menlo,Consolas,monospace}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap top">
+  <div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><path d="M13 13.74a2 2 0 0 1-2 0L2.5 8.87a1 1 0 0 1 0-1.74L11 2.26a2 2 0 0 1 2 0l8.5 4.87a1 1 0 0 1 0 1.74z"/><path d="m20 14.285 1.5.845a1 1 0 0 1 0 1.74L13 21.74a2 2 0 0 1-2 0l-8.5-4.87a1 1 0 0 1 0-1.74l1.5-.845"/></svg>CountRelay</div>
+  <nav aria-label="Help and licensing">
+   <button data-act="guide">CSV guide</button>
+   <button data-act="feedback">Feedback</button>
+   <button class="outline" data-act="license"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></svg>Team license</button>
+  </nav>
+ </div>
+</header>
+<main class="wrap">
+ <div class="intro">
+  <div><h1>Stocktake review</h1><p>Compare Shopify inventory with your physical count, one location at a time.</p></div>
+  <button type="button" class="primary cta" data-act="import" id="choose"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg>Use my files</button>
+ </div>
+ <div class="tray" id="tray" aria-label="Input files">
+  <button type="button" data-act="peek" data-index="0"><span class="doc"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/></svg></span><span><b>Shopify export</b><small>opening.csv</small></span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg></button>
+  <button type="button" data-act="peek" data-index="1"><span class="doc"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/></svg></span><span><b>Physical count</b><small>count.csv</small></span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg></button>
+  <button type="button" data-act="fresh" title="Check another export"><span class="doc"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/></svg></span><span><b>Fresh export</b><small>latest.csv</small></span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></button>
+ </div>
+ <div class="strip"><span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Files stay on this device.</span><b id="dataMode">Sample data</b><button data-act="reset"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>Reset</button></div>
+ <div id="notices" role="status"></div>
+ <div class="stats" id="stats" aria-label="Stocktake totals">
+  <button data-act="stat" data-filter="all"><span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="m9 12 2 2 4-4"/></svg>Counted</span><strong>–</strong></button>
+  <button data-act="stat" data-filter="missed"><span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>Missed</span><strong>–</strong></button>
+  <button data-act="stat" data-filter="moved"><span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>Changed since export</span><strong>–</strong></button>
+  <button data-act="stat" data-filter="adjust"><span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/></svg><span id="ready">Ready to adjust</span></span><strong>–</strong></button>
+ </div>
+ <div class="toolbar">
+  <div class="tabs" role="group" aria-label="Row view">
+   <button data-act="filter" data-filter="all" aria-pressed="true">All rows</button>
+   <button data-act="filter" data-filter="review" aria-pressed="false">Needs review</button>
+   <button data-act="filter" data-filter="adjust" aria-pressed="false">Adjustments</button>
+  </div>
+  <div class="tools">
+   <label class="inputWrap"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg><input id="search" type="search" autocomplete="off" placeholder="Find SKU" aria-label="Search SKU or product"></label>
+   <label class="selectWrap"><select id="location" aria-label="Filter by location"><option value="">All locations</option></select><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><path d="m6 9 6 6 6-6"/></svg></label>
+   <button class="primary" type="button" data-act="export" id="export"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>Export</button>
+  </div>
+ </div>
+ <div id="refinement"></div>
+ <div class="tablewrap" tabindex="0" role="region" aria-label="Reconciliation table. Scroll for all columns.">
+  <table><thead><tr><th>SKU / Product</th><th>Location</th><th>Opening</th><th>Counted</th><th>Latest</th><th>Diff</th><th>Status</th><th aria-label="Details"></th></tr></thead>
+  <tbody id="rows"></tbody></table>
+ </div>
+ <div class="pager"><span id="rowcount" aria-live="polite"></span><div id="pages" aria-label="Pagination"></div></div>
+ <noscript><p>Enable JavaScript to compare files in your browser. No files are uploaded.</p></noscript>
+ <section class="learn">
+  <div><h2>One SKU, two locations, no net change</h2>
+  <p>In the sample, KEY-06 is short by two in the store and over by two in the warehouse. Check both before changing either. A blank count means the item needs a look. Only a recorded zero means none were found.</p>
+  <button class="textlink" data-act="example">See the two rows</button></div>
+  <div><h2>Take the review offline</h2>
+  <p>Download the complete tool for a stockroom without Wi-Fi. Review differences for free. A $39 one-time team license covers shared use and adjustment exports for one business.</p>
+  <div class="actions"><button class="outline" data-act="offline"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>Download offline tool</button><button class="textlink" data-act="license">License details</button></div></div>
+ </section>
+ <footer><div>CountRelay v1.0.1 · Independent tool for Shopify merchants</div><div><button data-act="privacy">Privacy</button><button data-act="guide">File formats</button><button data-act="feedback">Contact</button></div></footer>
+</main>
+<dialog id="modal" aria-labelledby="dialogHeading"><div class="dialogTop"><h2 id="dialogHeading"></h2><button class="icon" data-act="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div><div class="dialogBody" id="dialogBody"></div></dialog>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<script>/* CountRelay · offline inventory reconciliation. No I/O, storage or dependencies.
+   See https://help.shopify.com/en/manual/inventory-and-locations/setup/inventory-csv */
+(function (root) {
+  'use strict';
+
+  const MAX_BYTES = 15000000;
+  const MAX_ROWS = 50000;
+  const MAX_COLUMNS = 128;
+  const sessions = new WeakMap();
+  let run = 0;
+
+  function fail(message) { throw new Error(message); }
+
+  // Avoid allocating a second copy of every file on read. Reject lone surrogates
+  // as well as decoder replacement characters before they can alter a key.
+  function checkSize(text, label) {
+    const tooLarge = label + ' exceeds 15 MB. Split the file and try again.';
+    if (text.length > MAX_BYTES) fail(tooLarge);
+    let bytes = 0;
+    for (let i = 0; i < text.length; i++) {
+      const cp = text.codePointAt(i);
+      if (!cp || cp === 0xfffd || (cp >= 0xd800 && cp <= 0xdfff)) {
+        fail(label + ' contains invalid text. Save it again as UTF-8 CSV.');
+      }
+      bytes += cp < 128 ? 1 : cp < 2048 ? 2 : cp <= 65535 ? 3 : 4;
+      if (cp > 65535) i++;
+      if (bytes > MAX_BYTES) fail(tooLarge);
+    }
+  }
+
+  function delimiter(text, start) {
+    let quoted = false;
+    const counts = new Map([[',', 0], [';', 0], ['\t', 0]]);
+    for (let i = start; i < text.length; i++) {
+      const c = text[i];
+      if (c === '"') quoted = !quoted;
+      if (quoted) continue;
+      if (c === '\r' || c === '\n') break;
+      if (counts.has(c)) counts.set(c, counts.get(c) + 1);
+    }
+    return [...counts].sort((a, b) => b[1] - a[1])[0][0];
+  }
+
+  function name(value) {
+    return value.trim().toLowerCase().replace(/[\s_-]+/gu, '');
+  }
+
+  // Record numbers match spreadsheet rows. A newline inside quotes belongs
+  // to the same record. Empty records are ignored but retain their position.
+  function readCSV(text, label) {
+    if (typeof text !== 'string') fail(label + ' must be CSV text.');
+    checkSize(text, label);
+    let i = text.charCodeAt(0) === 0xfeff ? 1 : 0;
+    let number = 1;
+    function newline() {
+      if (text[i++] === '\r' && text[i] === '\n') i++;
+      number++;
+    }
+    while (text[i] === '\r' || text[i] === '\n') newline();
+    const separator = delimiter(text, i);
+    let headers;
+    const rows = [];
+    const numbers = [];
+    while (i < text.length) {
+      const cells = [];
+      const rowNumber = number;
+      const where = label + ', row ' + rowNumber;
+      while (true) {
+        if (cells.length === MAX_COLUMNS) fail(where + ' exceeds the 128-column limit.');
+        let value;
+        if (text[i] === '"') {
+          const start = ++i;
+          while (true) {
+            const end = text.indexOf('"', i);
+            if (end < 0) fail(where + ' has an unclosed quoted field.');
+            i = end + 1;
+            if (text[i] !== '"') {
+              value = text.slice(start, end).replace(/""/g, '"');
+              break;
+            }
+            i++;
+          }
+          if (i < text.length && text[i] !== separator && text[i] !== '\r' && text[i] !== '\n') {
+            fail(where + ' has text after a closing quote. Check the delimiter and quotes.');
+          }
+        } else {
+          const start = i;
+          while (i < text.length && text[i] !== separator && text[i] !== '\r' && text[i] !== '\n') {
+            if (text[i] === '"') fail(where + ' has an unexpected quote. Quote the whole field.');
+            i++;
+          }
+          value = text.slice(start, i);
+        }
+        cells.push(value);
+        if (text[i] !== separator) break;
+        i++;
+      }
+      if (i < text.length) newline();
+      if (cells.every(cell => cell.trim() === '')) continue;
+      if (!headers) {
+        headers = cells.map(h => h.trim());
+        const seen = new Set();
+        for (const header of headers) {
+          const key = name(header);
+          if (!key) fail(label + ' contains a blank column heading. Name every column.');
+          if (seen.has(key)) fail(label + ' contains duplicate headings. Rename "' + header + '".');
+          seen.add(key);
+        }
+      } else {
+        if (cells.length !== headers.length) {
+          fail(where + ' has ' + cells.length + ' fields. Expected ' + headers.length + '. Check commas and quotes.');
+        }
+        if (rows.length === MAX_ROWS) fail(label + ' exceeds 50,000 data rows. Split the file.');
+        rows.push(cells);
+        numbers.push(rowNumber);
+      }
+    }
+    if (!headers) fail(label + ' is empty. Include headers and at least one data row.');
+    return {headers, rows, numbers};
+  }
+
+  function parse(csvText) {
+    const {headers, rows} = readCSV(csvText, 'CSV');
+    return {headers, rows};
+  }
+
+  function table(text, label) {
+    const csv = readCSV(text, label);
+    if (!csv.rows.length) fail(label + ' has headers but no data rows.');
+    const keys = csv.headers.map(name);
+    function column(aliases, required = false) {
+      const matches = aliases.map(alias => keys.indexOf(name(alias))).filter(index => index >= 0);
+      const unique = [...new Set(matches)];
+      if (unique.length > 1) {
+        fail(label + ' has multiple possible ' + aliases[0] + ' columns. Choose a column or remove the extra one.');
+      }
+      if (!unique.length && required) fail(label + ' needs a "' + aliases[0] + '" column. Check the headings.');
+      return unique[0] ?? -1;
+    }
+    return {...csv, column};
+  }
+
+  function stock(text, label, warnings) {
+    const file = table(text, label);
+    const column = file.column;
+    const current = column(['On hand (current)']);
+    const previous = column(['On hand']);
+    if (current < 0 && previous < 0) {
+      fail(label + ' needs "On hand (current)". Export Shopify inventory using All states, not Available or the products CSV.');
+    }
+    if (current >= 0 && previous >= 0) fail(label + ' contains both On hand and On hand (current). Use one unedited export.');
+    const cols = {
+      sku: column(['SKU', 'Variant SKU'], true),
+      location: column(['Location'], true),
+      title: column(['Title']),
+      handle: column(['Handle']),
+      names: [1, 2, 3].map(n => column(['Option' + n + ' Name'])),
+      values: [1, 2, 3].map(n => column(['Option' + n + ' Value'])),
+      bin: column(['Bin name']),
+      packed: ['Length', 'Width', 'Height', 'Dimension Unit'].map(part => column(['Variant Packed ' + part])),
+      qty: current < 0 ? previous : current,
+      next: column(['On hand (new)'])
+    };
+    const identity = cols.handle >= 0 && cols.values[0] >= 0;
+    if (!identity) {
+      warnings.push(label + ' lacks Handle or Option1 Value. Review only. Supply the original All states export to create updates.');
+    }
+    if (current < 0) {
+      warnings.push(label + ' uses legacy On hand. Review only. Export All states with On hand (current) to protect against overwrites.');
+    }
+    return {file, cols, identity, modern: current >= 0};
+  }
+
+  const aliases = {
+    sku: ['SKU', 'Variant SKU', 'Item SKU', 'SKU code', 'Item code', 'Product code', '货号', '商品编码', '物料编码'],
+    location: ['Location', 'Location name', 'Inventory location', 'Stock location', 'Shopify location', 'Warehouse',
+      'Warehouse name', 'Warehouse ID', 'Warehouse location', 'Store', 'Store name', 'Store location',
+      'Site', 'Site name', 'Depot', 'Branch', 'Outlet', 'Shop', 'Facility', '仓库', '仓库名称', '门店', '地点', '库存地点'],
+    count: ['Counted', 'Count', 'Qty', 'Quantity', 'Counted qty', 'Qty counted', 'Counted quantity', 'Quantity counted',
+      'Physical', 'Physical qty', 'Physical quantity', 'Physical count', 'Actual qty', 'Actual count', 'Stock count',
+      'Inventory count', 'Units counted', 'On hand (new)', '盘点数量', '实盘数量', '盘点数', '实盘数', '实盘', '数量']
+  };
+
+  // Never discard a possible warehouse column and apply its quantities to
+  // another store just because the opening export happens to cover one store.
+  const metadata = new Set([
+    'Title', 'Product', 'Product title', 'Product name', 'Variant', 'Variant title', 'Name', 'Description',
+    'Barcode', 'UPC', 'EAN', 'GTIN', 'Cost', 'Price', 'Vendor', 'Unit', 'UOM', 'Notes', 'Note', 'Comment',
+    'Timestamp', 'Counted by', 'Counter', 'Date', '商品名称', '名称', '品名', '备注', '条码'
+  ].map(name));
+
+  const reservedCountColumns = new Set([
+    ...metadata, ...aliases.sku, ...aliases.location,
+    'On hand', 'On hand (current)', 'Available', 'Unavailable', 'Incoming', 'Committed',
+    'Handle', 'Product handle', 'Bin name', 'HS code', 'COO', 'Variant ID', 'Product ID',
+    'Opening', 'Latest', 'Difference', 'Diff', 'Opening rows', 'Count rows', 'Latest rows'
+  ].map(name));
+  function isCountColumn(header) {
+    const key = name(header);
+    return !reservedCountColumns.has(key) && !key.includes('(noteditable)') &&
+      !/^option[123](name|value)$/.test(key) && !key.startsWith('variantpacked');
+  }
+
+  function counts(text, mapping) {
+    const file = table(text, 'Count sheet');
+    const reportHeaders = new Set(file.headers.map(name));
+    if (['Status','Opening','Counted','Latest','Difference','Reason'].every(h=>reportHeaders.has(name(h))) ||
+        ['Opening rows','Count rows','Latest rows'].every(h=>reportHeaders.has(name(h)))) {
+      fail('This is a review report, not a physical count. Use the original count sheet or fill out the blank count template.');
+    }
+    if (!mapping || typeof mapping !== 'object') fail('Column mapping must be an object.');
+    function get(field) {
+      const chosen = mapping[field];
+      if (chosen != null && typeof chosen !== 'string') fail('Choose a column heading for ' + field + '.');
+      const explicit = !!chosen?.trim();
+      return file.column(explicit ? [chosen] : aliases[field], explicit || field !== 'location');
+    }
+    const cols = {sku: get('sku'), location: get('location'), qty: get('count')};
+    if (new Set(Object.values(cols)).size !== 3) fail('Choose different columns for SKU, location and count.');
+    const evidence = {
+      handle: file.column(['Handle', 'Product Handle']),
+      values: [1,2,3].map(n=>file.column(['Option'+n+' Value'])),
+      names: [1,2,3].map(n=>file.column(['Option'+n+' Name'])),
+      bin: file.column(['Bin name']),
+      current: file.column(['On hand (current)', 'On hand']),
+      next: file.column(['On hand (new)'])
+    };
+    if (!isCountColumn(file.headers[cols.qty])) {
+      fail('Use a physical count column such as Counted or On hand (new). Inventory balances and product details cannot be used as counts.');
+    }
+    if (cols.location < 0 && file.headers.some((h, i) => i !== cols.sku && i !== cols.qty && !metadata.has(name(h)))) {
+      fail('Count sheet has an unknown column that could contain a location. Map the location column, add Location, or remove unused columns.');
+    }
+    return {file, cols, evidence};
+  }
+
+  // A stocktake may use a copy of the Shopify export. Never silently replace
+  // the variant or the old snapshot written on that copy with another one.
+  function countEvidenceIssue(cells, source, first, value) {
+    const {evidence: e, cols} = source;
+    if (!first) return '';
+    if ((e.handle >= 0 && cells[e.handle] !== first.handle) ||
+        e.values.some((col,i) => col >= 0 && cells[col] !== first.options[i]) ||
+        e.names.some((col,i) => col >= 0 && cells[col] !== (first.optionNames[i] ?? ''))) {
+      return 'Count sheet names a different Shopify variant. Check Handle and option columns against the opening export.';
+    }
+    if (e.bin >= 0 && cells[e.bin] !== first.bin) {
+      return 'Count sheet bin differs from the opening export. Check the shelf before counting again.';
+    }
+    if (e.current >= 0 && (amount(cells[e.current], false) !== first.value || first.value === null)) {
+      return 'Count sheet On hand (current) differs from the opening export. Check the snapshot and recount.';
+    }
+    if (e.next >= 0 && e.next !== cols.qty && cells[e.next].trim() && amount(cells[e.next],true) !== value) {
+      return 'Count sheet On hand (new) conflicts with the selected count. Verify both numbers before proceeding.';
+    }
+    return '';
+  }
+
+  function amount(value, physical) {
+    const raw = value.trim();
+    if (!(physical ? /^\d+$/ : /^-?\d+$/).test(raw)) return null;
+    const n = Number(raw);
+    return Number.isSafeInteger(n) ? n : null;
+  }
+
+  function formula(value) {
+    return /^(?:[\t\r\n]|[\p{White_Space}\p{Cc}\p{Cf}]*[=+\-@＝＋－＠])/u.test(value);
+  }
+
+  function unsafe(value) {
+    return !value || value !== value.trim() || /[\p{Cc}\p{Cf}]/u.test(value) || formula(value);
+  }
+
+  function keyIssue(sku, location) {
+    if (!sku.trim()) return 'Missing SKU. Check the original product and count sheet.';
+    if (!location.trim()) return 'Missing location. Enter the exact Shopify location.';
+    if (unsafe(sku) || unsafe(location)) return 'Unsafe SKU or location. Check outer spaces, invisible characters and formula prefixes.';
+    if (/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)[eE][+-]?\d+$/.test(sku)) {
+      return 'SKU looks like scientific notation. Export the original SKU as text.';
+    }
+    return '';
+  }
+
+  // These folds are only for blocking ambiguous pairs. Never use a folded key
+  // to accept a match, or cast a SKU to Number (even very long ones).
+  function folded(value) {
+    return value.normalize('NFKC').replace(/[\p{Cc}\p{Cf}]/gu, '').trim().toUpperCase();
+  }
+
+  function aliasKey(sku, location) {
+    let normalized = folded(sku);
+    if (/^\d+(?:\.0+)?$/.test(normalized)) {
+      normalized = normalized.replace(/\.0+$/, '').replace(/^0+(?=\d)/, '');
+    }
+    return JSON.stringify([normalized, folded(location)]);
+  }
+
+  function stockRecord(cells, cols, identity, label) {
+    const handle = cells[cols.handle] ?? '';
+    const options = cols.values.map(i => cells[i] ?? '');
+    const current = cells[cols.qty];
+    const value = amount(current, false);
+    let error = '';
+    if (value === null) {
+      error = /^not\s+stocked$/i.test(current.trim())
+        ? label + ' says Not stocked. This is not a zero balance.'
+        : label + ' needs a whole number in On hand (current).';
+    } else if ((cells[cols.next] ?? '').trim() !== '') {
+      error = label + ' already has On hand (new) filled in. Use a fresh, unedited export.';
+    } else if (identity && (unsafe(handle) || !/^[\p{L}\p{M}\p{N}-]+$/u.test(handle) || unsafe(options[0]))) {
+      error = label + ' needs a safe Handle and Option1 Value. Check for blanks, spaces and formula prefixes.';
+    } else if (identity && (options.some((option, i) =>
+        (option && unsafe(option)) || (!option && (cells[cols.names[i]] ?? '').trim())) ||
+        (options[2] && !options[1]))) {
+      error = label + ' contains an incomplete or unsafe variant option. Check the original export.';
+    }
+    return {
+      handle, options, current, value, error,
+      optionNames: cols.names.map(i => cells[i]),
+      title: cells[cols.title] ?? '',
+      bin: cells[cols.bin] ?? ''
+    };
+  }
+
+  function resultStatus(group, hasLatest, compareIdentity, compareBin) {
+    const {sourceRows: src, first, physical, last} = group;
+    const repeats = ['opening', 'count', 'latest'].filter(k => src[k].length > 1);
+    if (repeats.length) {
+      return ['duplicate', 'Repeated SKU and location in ' + repeats.join(' and ') + '. Check the source rows. No quantities were added.'];
+    }
+    if (group.alias) {
+      return ['collision', 'Multiple SKU or location spellings could refer to this item. Check leading zeros, case and whitespace.'];
+    }
+    if (group.excelAlias) {
+      return ['collision', 'A spreadsheet may have replaced SKU digits after digit 15 with zeros. Recheck both items against the original text identifiers.'];
+    }
+    if (group.variant) {
+      return ['collision', 'The same Shopify variant appears under multiple SKUs. Check the source locations and resolve the duplicate identity.'];
+    }
+    if (group.packConflict) {
+      return ['invalid', 'Packed dimensions are incomplete or conflict across locations. Verify this variant in the source export.'];
+    }
+    const keyError = keyIssue(group.sku, group.location);
+    if (keyError || first?.error || physical?.error || last?.error) {
+      return ['invalid', keyError || first?.error || physical?.error || last?.error];
+    }
+    if (!first) return ['unknown', 'No exact match in the opening export. Verify the SKU and location.'];
+    if (!physical) return ['missed', 'Missing from the count sheet. Recount this item. A missing row is not zero.'];
+    if (hasLatest) {
+      if (!last) return ['moved', 'Missing from the latest export. Check whether the SKU or location changed.'];
+      if (compareIdentity && (first.handle !== last.handle || first.options.some((v, i) => v !== last.options[i]))) {
+        return ['moved', 'The Shopify variant changed after opening. Verify its handle and option values.'];
+      }
+      if (compareIdentity && first.optionNames.some((v, i) =>
+        v !== undefined && last.optionNames[i] !== undefined && v !== last.optionNames[i])) {
+        return ['moved', 'A Shopify option name changed after opening. Confirm the variant before recounting.'];
+      }
+      if (compareBin && first.bin !== last.bin) return ['moved', 'The bin changed after opening. Recheck the physical location.'];
+      if (first.value !== last.value) return ['moved', 'On hand changed after opening. Check sales, receipts and transfers before recounting.'];
+    }
+    if (!Number.isSafeInteger(physical.value - first.value)) return ['invalid', 'Quantity difference exceeds the safe integer range.'];
+    if (physical.value === first.value) return ['matched', 'Physical count matches opening on hand.'];
+    return ['adjust', 'Physical count differs from opening on hand. Confirm the count before applying.'];
+  }
+
+  function reconcile(openingText, countText, latestText = '', mapping = {}) {
+    const warnings = [];
+    const opening = stock(openingText, 'Opening export', warnings);
+    const count = counts(countText, mapping);
+    const latest = latestText === '' ? null : stock(latestText, 'Latest export', warnings);
+    if (!latest && opening.identity && opening.modern) {
+      warnings.push('No latest export. Check for stock changes before importing. On hand (current) stays in the file for Shopify validation.');
+    }
+    const compatible = opening.modern && opening.identity && (!latest || (latest.modern && latest.identity));
+    const aliasIndex = new Map();
+    const groups = new Map();
+    const locations = new Map();
+    let extraLatest = 0;
+
+    function ingest(source, key, label, defaultLocation) {
+      const {file, cols} = source;
+      const isCount = key === 'count';
+      const variants = new Map();
+      const packs = new Map();
+      const hasPacks = source.identity && cols.packed.some(i => i >= 0);
+      const requiredOptions = new Map();
+      if (source.identity && (cols.values[1] >= 0 || cols.values[2] >= 0)) {
+        for (const cells of file.rows) {
+          const handle = cells[cols.handle];
+          const arity = cells[cols.values[2]] ? 3 : cells[cols.values[1]] ? 2 : 1;
+          if (arity > (requiredOptions.get(handle) || 1)) requiredOptions.set(handle, arity);
+        }
+      }
+      if (key === 'opening') {
+        for (const cells of file.rows) {
+          const location = cells[cols.location];
+          const lower = location.toLowerCase();
+          // Shopify location names ignore case. A non-unique opening spelling
+          // is ambiguous, so keep the raw keys separate and withhold updates.
+          if (!locations.has(lower)) locations.set(lower, location);
+          else if (locations.get(lower) !== location) locations.set(lower, null);
+        }
+      }
+      file.rows.forEach((cells, index) => {
+        const sku = cells[cols.sku];
+        const rawLocation = cols.location < 0 ? defaultLocation : cells[cols.location];
+        const canonical = locations.get(rawLocation.toLowerCase());
+        const location = canonical ?? rawLocation;
+        const exact = JSON.stringify([sku, location]);
+        let group = groups.get(exact);
+        if (!group) {
+          group = {sku, location, alias: canonical === null, sourceRows: {opening: [], count: [], latest: []}};
+          groups.set(exact, group);
+          if (key === 'latest') extraLatest++;
+          const alias = aliasKey(sku, location);
+          const previous = aliasIndex.get(alias);
+          if (previous) previous.alias = group.alias = true;
+          else aliasIndex.set(alias, group);
+        }
+        group.sourceRows[key].push(file.numbers[index]);
+        if (isCount) {
+          const raw = cells[cols.qty];
+          const value = amount(raw, true);
+          group.physical = {value, error: value !== null ? countEvidenceIssue(cells, source, group.first, value) : raw.trim() === ''
+            ? 'Count is blank. Enter 0 only if you verified none are present.'
+            : 'Count must be a non-negative whole number. Check decimals, signs and spreadsheet formatting.'};
+        } else {
+          const rec = stockRecord(cells, cols, source.identity, label);
+          const arity = requiredOptions.get(rec.handle);
+          if (!rec.error && arity && rec.options.slice(0, arity).some(value => !value)) {
+            rec.error = label + ' is missing an option used by other variants of this product. Verify the original export.';
+          }
+          if (key === 'opening') group.first = rec;
+          else group.last = rec;
+          if (source.identity && rec.handle && rec.options[0]) {
+            const identity = JSON.stringify([folded(rec.handle), ...rec.options.map(folded)]);
+            // SKU belongs to the variant. Check every location in this export.
+            if (!variants.has(identity)) variants.set(identity, {sku, members: []});
+            const variant = variants.get(identity);
+            if (variant.sku !== sku) variant.conflict = true;
+            variant.members.push(group);
+            if (hasPacks) {
+              const parts = cols.packed.map(i => (cells[i] ?? '').trim());
+              const filled = parts.some(Boolean);
+              const invalid = filled && (!['cm', 'in'].includes(parts[3]) ||
+                parts.slice(0, 3).some(d => !/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(d) || !(Number(d) > 0 && Number.isFinite(Number(d)))));
+              const signature = filled ? JSON.stringify([...parts.slice(0, 3).map(Number), parts[3]]) : '';
+              if (!packs.has(identity)) packs.set(identity, {signature, members: []});
+              const pack = packs.get(identity);
+              pack.members.push(group);
+              if (invalid || pack.signature !== signature) pack.conflict = true;
+            }
+          }
+        }
+      });
+      for (const variant of variants.values()) {
+        if (variant.conflict) for (const group of variant.members) group.variant = true;
+      }
+      for (const pack of packs.values()) {
+        if (pack.conflict) for (const group of pack.members) group.packConflict = true;
+      }
+    }
+
+    ingest(opening, 'opening', 'Opening export');
+    let single;
+    if (count.cols.location < 0) {
+      single = locations.values().next().value;
+      if (locations.size !== 1 || unsafe(single)) {
+        fail('Count sheet needs a Location column. Only a single-location opening export can supply a missing location.');
+      }
+      if (latest && latest.file.rows.some(cells => cells[latest.cols.location].toLowerCase() !== single.toLowerCase())) {
+        fail('Count sheet needs a Location column. The latest export includes a different location. Confirm where the counts were taken.');
+      }
+      warnings.push('The count sheet has no location column. All counts use the only opening location, "' + single + '".');
+    }
+    ingest(count, 'count', 'Count sheet', single);
+    if (latest) ingest(latest, 'latest', 'Latest export');
+    if (extraLatest) warnings.push(extraLatest + ' latest-only SKU/location pairs were left out. They have no opening or count row.');
+
+    // Recognise the specific Excel conversion where digits after the first
+    // 15 significant digits are zeroed. Never infer an identity from it.
+    for (const group of groups.values()) {
+      if (!group.first || !/^\d{16,}$/.test(group.sku)) continue;
+      const digits = group.sku.replace(/^0+/, '');
+      if (digits.length <= 15 || !/[1-9]/.test(digits.slice(15))) continue;
+      const converted = digits.slice(0,15).padEnd(digits.length,'0');
+      const candidate = aliasIndex.get(aliasKey(converted, group.location));
+      if (candidate && candidate.physical) candidate.excelAlias = group.excelAlias = true;
+    }
+
+    const rows = [];
+    const updates = new Map();
+    const prefix = 'run' + (++run) + '-';
+    const sameIdentity = !!(latest && latest.identity && opening.identity);
+    const sameBin = !!(latest && (opening.cols.bin >= 0 || latest.cols.bin >= 0));
+
+    for (const group of groups.values()) {
+      const {sku, location, first, physical, last, sourceRows} = group;
+      if (!first && !physical) continue;
+      const [status, reason] = resultStatus(group, !!latest, sameIdentity, sameBin);
+      const start = sourceRows.opening.length === 1 ? first.value : null;
+      const counted = sourceRows.count.length === 1 ? physical.value : null;
+      const end = sourceRows.latest.length === 1 ? last.value : null;
+      const delta = start === null || counted === null ? null : counted - start;
+      const row = {
+        id: prefix + (rows.length + 1), sku, title: first?.title || last?.title || '', location,
+        opening: start, counted, latest: end, diff: Number.isSafeInteger(delta) ? delta : null,
+        status, reason, sourceRows
+      };
+      rows.push(row);
+      if (status === 'adjust' && compatible) {
+        // Export from the verified source snapshot, never mutable UI values.
+        updates.set(row.id, {row, sku, location, counted, start, first});
+      }
+    }
+    const result = {rows, warnings, canExport: compatible};
+    const {values} = opening.cols;
+    const optionHeaders = values.map((index, n) => {
+      if (index < 0) return null;
+      const original = opening.file.headers[index];
+      return /^Option [123] Value$/.test(original) ? original : 'Option' + (n + 1) + ' Value';
+    });
+    sessions.set(result, {updates, compatible, optionHeaders});
+    return result;
+  }
+
+  function csvCell(value) {
+    const s = value == null ? '' : String(value);
+    return /[",;\t\r\n]|^\s|\s$/u.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+
+  function line(cells) {
+    return cells.map(csvCell).join(',') + '\r\n';
+  }
+
+  function exportUpdates(result, ids) {
+    const session = sessions.get(result);
+    if (!session?.compatible || !result.canExport) {
+      fail('Updates require a current reconciliation with Shopify All states, Handle, Option1 Value and On hand (current).');
+    }
+    if (!Array.isArray(ids) || !ids.length) fail('Select at least one adjustment to export.');
+    const selected = new Set(ids);
+    if (selected.size !== ids.length) fail('An adjustment was selected more than once. Check your selection.');
+    const {updates, optionHeaders} = session;
+    for (const id of selected) {
+      const entry = updates.get(id);
+      if (!entry) fail('Only adjustment rows from this reconciliation may be exported. Review your selection.');
+      const {row, sku, location, counted, start} = entry;
+      if (row.status !== 'adjust' || row.id !== id || row.sku !== sku || row.location !== location ||
+          row.counted !== counted || row.opening !== start || row.diff !== counted - start) {
+        fail('An adjustment changed after reconciliation. Reconcile the source files again.');
+      }
+    }
+    // Shopify can clear packed dimensions on blank cells. Omit every optional
+    // editable field rather than copying or blanking outdated product metadata.
+    const out = [line(['Handle', ...optionHeaders.filter(Boolean), 'SKU', 'Location', 'On hand (current)', 'On hand (new)'])];
+    for (const [id, entry] of updates) {
+      if (!selected.has(id)) continue;
+      const {first, sku, location, counted} = entry;
+      out.push(line([first.handle, ...first.options.filter((_, index) => optionHeaders[index]),
+        sku, location, first.current.trim(), counted]));
+    }
+    const csv = out.join('');
+    checkSize(csv, 'Shopify update CSV');
+    return csv;
+  }
+
+  function reportCell(value) {
+    if (typeof value !== 'string') return value;
+    // Apostrophes are for the human review sheet only. Applying this change
+    // to the Shopify file would change identifiers and could target a different item.
+    return formula(value) ? "'" + value : value;
+  }
+
+  function exportReport(rows) {
+    if (!Array.isArray(rows)) fail('Choose reconciliation rows to export.');
+    const out = ['\ufeff', line(['Status', 'SKU', 'Title', 'Location', 'Opening', 'Counted', 'Latest',
+      'Difference', 'Reason', 'Opening rows', 'Count rows', 'Latest rows'])];
+    for (const row of rows) {
+      const src = row.sourceRows;
+      out.push(line([row.status, row.sku, row.title, row.location, row.opening, row.counted, row.latest,
+        row.diff, row.reason, src.opening.join(' / '), src.count.join(' / '), src.latest.join(' / ')].map(reportCell)));
+    }
+    return out.join('');
+  }
+
+  const engine = Object.freeze({parse, reconcile, exportUpdates, exportReport, isCountColumn});
+  root.CountRelayEngine = engine;
+  if (typeof module === 'object' && module && module.exports) module.exports = engine;
+})(globalThis);
+</script>
+<script>(() => {
+'use strict';
+const engine = globalThis.CountRelayEngine;
+const icons = {"Layers2":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M13 13.74a2 2 0 0 1-2 0L2.5 8.87a1 1 0 0 1 0-1.74L11 2.26a2 2 0 0 1 2 0l8.5 4.87a1 1 0 0 1 0 1.74z\"/><path d=\"m20 14.285 1.5.845a1 1 0 0 1 0 1.74L13 21.74a2 2 0 0 1-2 0l-8.5-4.87a1 1 0 0 1 0-1.74l1.5-.845\"/></svg>","File":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/></svg>","KeyRound":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z\"/><circle cx=\"16.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/></svg>","Upload":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M12 3v12\"/><path d=\"m17 8-5-5-5 5\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/></svg>","Eye":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg>","RefreshCw":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"/><path d=\"M8 16H3v5\"/></svg>","RotateCcw":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/></svg>","Lock":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 10 0v4\"/></svg>","SquareCheck":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"m9 12 2 2 4-4\"/></svg>","TriangleAlert":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/></svg>","ArrowRightLeft":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"m16 3 4 4-4 4\"/><path d=\"M20 7H4\"/><path d=\"m8 21-4-4 4-4\"/><path d=\"M4 17h16\"/></svg>","SlidersHorizontal":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M10 5H3\"/><path d=\"M12 19H3\"/><path d=\"M14 3v4\"/><path d=\"M16 17v4\"/><path d=\"M21 12h-9\"/><path d=\"M21 19h-5\"/><path d=\"M21 5h-7\"/><path d=\"M8 10v4\"/><path d=\"M8 12H3\"/></svg>","Search":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/></svg>","ChevronDown":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"m6 9 6 6 6-6\"/></svg>","ChevronRight":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"m9 18 6-6-6-6\"/></svg>","ChevronLeft":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"m15 18-6-6 6-6\"/></svg>","Download":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M12 15V3\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><path d=\"m7 10 5 5 5-5\"/></svg>","X":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/></svg>","Check":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M20 6 9 17l-5-5\"/></svg>","CircleHelp":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3\"/><path d=\"M12 17h.01\"/></svg>","FileDown":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M12 18v-6\"/><path d=\"m9 15 3 3 3-3\"/></svg>","Printer":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2\"/><path d=\"M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6\"/><rect x=\"6\" y=\"14\" width=\"12\" height=\"8\" rx=\"1\"/></svg>","FileCheck":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"m9 15 2 2 4-4\"/></svg>","CircleCheck":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m9 12 2 2 4-4\"/></svg>","CircleAlert":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><line x1=\"12\" x2=\"12\" y1=\"8\" y2=\"12\"/><line x1=\"12\" x2=\"12.01\" y1=\"16\" y2=\"16\"/></svg>","FileSpreadsheet":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M8 13h2\"/><path d=\"M14 13h2\"/><path d=\"M8 17h2\"/><path d=\"M14 17h2\"/></svg>","ClipboardCheck":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\" ry=\"1\"/><path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\"/><path d=\"m9 14 2 2 4-4\"/></svg>","ListChecks":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M13 5h8\"/><path d=\"M13 12h8\"/><path d=\"M13 19h8\"/><path d=\"m3 17 2 2 4-4\"/><path d=\"m3 7 2 2 4-4\"/></svg>","Mail":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7\"/><rect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"2\"/></svg>","Globe":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20\"/><path d=\"M2 12h20\"/></svg>","ArrowUpRight":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M7 7h10v10\"/><path d=\"M7 17 17 7\"/></svg>","ListFilter":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M2 5h20\"/><path d=\"M6 12h12\"/><path d=\"M9 19h6\"/></svg>","Tags":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M13.172 2a2 2 0 0 1 1.414.586l6.71 6.71a2.4 2.4 0 0 1 0 3.408l-4.592 4.592a2.4 2.4 0 0 1-3.408 0l-6.71-6.71A2 2 0 0 1 6 9.172V3a1 1 0 0 1 1-1z\"/><path d=\"M2 7v6.172a2 2 0 0 0 .586 1.414l6.71 6.71a2.4 2.4 0 0 0 3.191.193\"/><circle cx=\"10.5\" cy=\"6.5\" r=\".5\" fill=\"currentColor\"/></svg>","Info":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 16v-4\"/><path d=\"M12 8h.01\"/></svg>","MessageSquare":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z\"/></svg>"};
+const fixtures = ["Handle,Title,Option1 Name,Option1 Value,SKU,Location,On hand (current),On hand (new)\ncanvas-tote,Canvas tote,Title,Default Title,BAG-01,Main store,24,\nribbed-beanie,Ribbed beanie,Title,Default Title,HAT-02,Warehouse,18,\ntravel-flask,Travel flask,Title,Default Title,BTL-03,Main store,10,\nwool-socks,Wool socks,Title,Default Title,SOC-04,Warehouse,32,\nlinen-cap,Linen cap,Title,Default Title,CAP-05,Main store,6,\nbrass-keyring,Brass keyring,Title,Default Title,KEY-06,Main store,8,\nbrass-keyring,Brass keyring,Title,Default Title,KEY-06,Warehouse,3,\ncamp-mug,Camp mug,Title,Default Title,MUG-07,Warehouse,0,\nfield-notes,Field notebook,Title,Default Title,PAD-08,Main store,7,\nwire-basket,Wire basket,Title,Default Title,BOX-09,Warehouse,21,\n","SKU,Location,Counted\nBAG-01,Main store,24\nBTL-03,Main store,12\nSOC-04,Warehouse,30\nCAP-05,Main store,6\nKEY-06,Main store,6\nKEY-06,Warehouse,5\nMUG-07,Warehouse,0\nBOX-09,Warehouse,21\n","Handle,Title,Option1 Name,Option1 Value,SKU,Location,On hand (current),On hand (new)\ncanvas-tote,Canvas tote,Title,Default Title,BAG-01,Main store,24,\nribbed-beanie,Ribbed beanie,Title,Default Title,HAT-02,Warehouse,18,\ntravel-flask,Travel flask,Title,Default Title,BTL-03,Main store,10,\nwool-socks,Wool socks,Title,Default Title,SOC-04,Warehouse,36,\nlinen-cap,Linen cap,Title,Default Title,CAP-05,Main store,6,\nbrass-keyring,Brass keyring,Title,Default Title,KEY-06,Main store,8,\nbrass-keyring,Brass keyring,Title,Default Title,KEY-06,Warehouse,3,\ncamp-mug,Camp mug,Title,Default Title,MUG-07,Warehouse,0,\nfield-notes,Field notebook,Title,Default Title,PAD-08,Main store,7,\nwire-basket,Wire basket,Title,Default Title,BOX-09,Warehouse,21,\n"];
+const SITE = 'https://countrelay.hanzhang.chatgpt.site', VERSION = '1.0.1', CHECKOUT = '';
+const online = /^https?:$/.test(location.protocol);
+const query = new URLSearchParams(location.search);
+const referrals = {listedbyagent:'listedbyagent', 'botpages.net':'botpages',techtools:'techtools',ignlab:'ignlab',reddit:'reddit',github:'github',x:'x',docs:'docs',offline:'offline',qa:'qa',postlaunchkit:'postlaunchkit'};
+const source = query.get('ref') || query.get('utm_source') || '';
+const channel = Object.hasOwn(referrals, source) ? referrals[source] : 'direct';
+const $ = id => document.getElementById(id);
+const esc = value => String(value??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const icon = key => icons[key] || '';
+const statuses = {adjust:'Adjust',matched:'Matched',moved:'Stock moved',missed:'Missed',invalid:'Invalid',unknown:'Unknown',duplicate:'Duplicate',collision:'Check SKU'};
+const num = n => n == null ? '—' : n.toLocaleString('en-US');
+const delta = n => n > 0 ? '+' + num(n) : num(n);
+const label = row => '<span class="tag '+row.status+'">'+(row.status === 'adjust' && !state.data.canExport ? 'Difference' : statuses[row.status])+'</span>';
+const needsReview = r => !['matched','adjust'].includes(r.status) || (r.status === 'adjust' && !state.data.canExport);
+const fileTypes = ['Shopify export','Physical count','Fresh export'];
+const defaultNames = ['opening.csv','count.csv','latest.csv'];
+const pageSize = 5;
+let state, draft, visibleRows=[], filter='all', page=1, generation=0, toastTimer;
+const observed = new Set();
+function post(path, payload) {
+  return fetch('/api/'+path,{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',
+    headers:{'Content-Type':'application/json','X-CountRelay':'1'},body:JSON.stringify(payload),
+    signal: AbortSignal.timeout(12000),cache:'no-store'});
+}
+function event(name) {
+  // No row values, file names, visitor IDs, query strings or free text are accepted here.
+  if (!online || observed.has(name) || navigator.globalPrivacyControl || navigator.doNotTrack==='1') return;
+  observed.add(name);
+  try {post('event',{event:name,channel}).catch(()=>{});} catch {}
+}
+function save(name,content,type='text/csv;charset=utf-8'){
+  const url=URL.createObjectURL(new Blob([content],{type}));
+  const a=document.createElement('a'); a.href=url; a.download=name;
+  document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+function toast(t){clearTimeout(toastTimer);$('toast').textContent=t;$('toast').hidden=false;toastTimer=setTimeout(()=>$('toast').hidden=true,4800)}
+function openDialog(title,body,wide=false){
+  $('dialogHeading').textContent=title; $('dialogBody').innerHTML=body;
+  $('modal').classList.toggle('wide',wide);
+  if (!$('modal').open) $('modal').showModal();
+  $('modal').scrollTop=0;
+  $('modal').querySelector('[data-act=close]').focus({preventScroll:true});
+}
+function error(t){const b=$('error'); if(!b){toast(t);return} b.textContent=t; b.scrollIntoView({block:'nearest'});}
+const errBox='<div id="error" role="alert" class="error"></div>';
+function close(){ $('modal').close(); }
+$('modal').addEventListener('close',()=>{if(!$('modal').open){ draft=null;generation++;$('dialogBody').replaceChildren();}});
+function btn(act, label, cl='outline',extra=''){
+  return '<button type="button" class="'+cl+'" data-act="'+act+'" '+extra+'>'+label+'</button>';
+}
+function sample(){
+  setData(fixtures.slice(),defaultNames.slice(),{},true);
+}
+function setData(files,names,mapping,isDemo){
+  const data=engine.reconcile(...files,mapping);
+  if(!data.rows.length) throw Error('No rows to review. Check your opening export.');
+  state={files,names,mapping,isDemo,data};
+  $('dataMode').textContent=isDemo?'Sample data':'Your files';
+  $('choose').innerHTML=icon('Upload')+(isDemo?'Use my files':'Change files');
+  [...$('tray').querySelectorAll('small')].forEach((el,i)=>{
+    el.textContent=names[i]||'Optional · Add CSV';el.title=el.textContent;
+  });
+  $('notices').innerHTML=data.warnings.map(t=>'<div class="notice">'+esc(t)+'</div>').join('');
+  const places=[...new Set(data.rows.map(r=>r.location).filter(Boolean))].sort();
+  $('location').innerHTML='<option value="">All locations</option>'+places.map(t=>'<option value="'+esc(t)+'">'+esc(t)+'</option>').join('');
+  const expected=data.rows.filter(r=>r.sourceRows.opening.length);
+  const count=status=>data.rows.filter(r=>r.status===status).length;
+  const metrics=[num(expected.filter(r=>r.counted!=null).length)+' of '+num(expected.length),num(count('missed')),files[2]?num(count('moved')):'—',num(count('adjust'))];
+  $('ready').textContent=data.canExport?'Ready to adjust':'Differences';
+  $('stats').querySelectorAll('strong').forEach((el,i)=>el.textContent=metrics[i]);
+  $('search').value=''; $('location').value=''; filter='all';page=1; render();
+}
+function render(){
+  const search=$('search').value.trim().toLowerCase(), place=$('location').value;
+  for(const b of document.querySelectorAll('.tabs button')){
+    b.setAttribute('aria-pressed',String(b.dataset.filter===filter || (b.dataset.filter==='review' && ['moved','missed'].includes(filter))));
+  }
+  $('refinement').innerHTML=['moved','missed'].includes(filter)?btn('filter',esc(statuses[filter])+' only '+icon('X'),'outline','data-filter="review"'):'';
+  visibleRows=state.data.rows.filter(r=>{
+    if(place && r.location!==place) return false;
+    if(search && !r.sku.toLowerCase().includes(search) && !r.title.toLowerCase().includes(search))return false;
+    if(filter==='review')return needsReview(r);
+    return filter==='all'||r.status===filter;
+  });
+  const last=Math.max(1,Math.ceil(visibleRows.length/pageSize));
+  page=Math.max(1,Math.min(page,last));
+  const start=(page-1)*pageSize, sub=visibleRows.slice(start,start+pageSize);
+  $('rows').innerHTML=sub.map(r=>'<tr data-id="'+esc(r.id)+'"><td><b title="'+esc(r.title)+'">'+esc(r.title||'Untitled item')+'</b><small title="'+esc(r.sku)+'">'+esc(r.sku||'No SKU')+'</small></td><td>'+esc(r.location||'—')+'</td><td>'+num(r.opening)+'</td><td>'+num(r.counted)+'</td><td>'+num(r.latest)+'</td><td>'+delta(r.diff)+'</td><td>'+label(r)+'</td><td>'+btn('details',icon('ChevronRight'),'icon','aria-label="Details for '+esc(r.sku)+' at '+esc(r.location)+'"')+'</td></tr>').join('')||
+    '<tr><td colspan="8" class="empty">No rows match this view. '+btn('clear','Clear filters','textlink')+'</td></tr>';
+  $('rowcount').textContent=visibleRows.length?'Showing '+num(start+1)+'–'+num(start+sub.length)+' of '+num(visibleRows.length)+(visibleRows.length===1?' row':' rows'):'0 rows';
+  function pageButton(to,copy){return btn('page',copy,'','data-to="'+to+'" '+(to===page?'aria-current="page"':'')+(to<1||to>last?' disabled':''))}
+  const numbers=new Set([1,page-1,page,page+1,last].filter(n=>n>0&&n<=last));
+  let previous=0;
+  let controls=pageButton(page-1,icon('ChevronLeft')+'Prev');
+  for(const n of numbers){if(n>previous+1)controls+='<span>…</span>';controls+=pageButton(n,num(n));previous=n}
+  $('pages').innerHTML=controls+pageButton(page+1,'Next'+icon('ChevronRight'));
+  $('export').disabled=!visibleRows.length;
+}
+function details(id){
+  const r=state.data.rows.find(x=>x.id===id);if(!r)return;
+  const info=[['SKU',r.sku||'Missing'],['Location',r.location||'Missing'],['Opening',num(r.opening)],['Counted',num(r.counted)],['Latest',num(r.latest)],['Counted − opening',delta(r.diff)],['Opening rows',r.sourceRows.opening.join(', ')||'—'],['Count rows',r.sourceRows.count.join(', ')||'—'],['Latest rows',r.sourceRows.latest.join(', ')||'—']];
+  const peers=state.data.rows.filter(x=>x.sku===r.sku&&x.id!==id&&x.status==='adjust'&&r.status==='adjust'&&x.diff===-r.diff);
+  openDialog('Row review','<div class="titleLine"><h3>'+esc(r.title||r.sku||'Item')+'</h3>'+label(r)+'</div><p>'+esc(r.reason)+'</p>'+
+    (peers.length?'<p class="notice">The opposite difference appears at '+esc(peers.map(p=>p.location).join(', '))+'. Check transfer records before adjusting either location.</p>':'')+
+    '<dl class="details">'+info.map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+esc(v)+'</dd></div>').join('')+'</dl><p class="fine">Row numbers refer to the original CSV, including its header. A dash means there is no single usable value.</p><div class="actions">'+btn('close','Back to review','primary')+(r.sku?btn('same','Show this SKU','','data-sku="'+esc(r.sku)+'"'):'')+'</div>');
+}
+function peek(i){
+  const t=engine.parse(state.files[i]);
+  const line=(r,tag)=>'<tr>'+r.map(v=>'<'+tag+'>'+esc(v.slice(0,160))+(v.length>160?'…':'')+'</'+tag+'>').join('')+'</tr>';
+  openDialog(fileTypes[i],'<p>'+esc(state.names[i])+' · '+num(t.rows.length)+' rows · Showing up to 8 rows</p><div class="filePreview"><table><thead>'+line(t.headers,'th')+'</thead><tbody>'+t.rows.slice(0,8).map(r=>line(r,'td')).join('')+'</tbody></table></div><div class="actions">'+(state.isDemo?btn('downloadSample','Download sample','primary','data-index="'+i+'"'):'')+btn('import',state.isDemo?'Use my files':'Change files')+'</div>',true);
+}
+function importDialog(fresh=false){
+  generation++;
+  draft=state.isDemo?{files:['','',''],names:['','',''],mapping:{}}:{files:state.files.slice(),names:state.names.slice(),mapping:{...state.mapping}};
+  draft.reading=0;draft.selection=[0,0,0];
+  if(fresh && !state.isDemo){draft.files[2]='';draft.names[2]=''}
+  openDialog(fresh?'Check a fresh export':'Compare your files',
+    '<p>Start with Shopify <b>Products › Inventory › Export › All states</b>. Then choose a physical count sheet. Use one row per SKU and location.</p>'+
+    '<p class="fine">Drop a CSV on its row or choose a file. UTF-8 · up to 15 MB and 50,000 rows per file. Processing stays on this device.</p>'+
+    fileTypes.map((t,i)=>'<div class="fileLine" data-slot="'+i+'"><span class="doc">'+icon('FileSpreadsheet')+'</span><div><b>'+t+'</b><small id="chosen'+i+'"></small></div><input id="input'+i+'" type="file" hidden accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values">'+btn('pick','Choose','outline','data-index="'+i+'" aria-label="Choose '+t+'"')+(i===2?btn('unpick',icon('X'),'icon','id="dropFresh" aria-label="Remove fresh export"'):'')+'</div>').join('')+
+    '<div id="fields"></div><div class="actions">'+btn('countTemplate','Download count template','textlink')+btn('readMapping','Load mapping','textlink')+'<input id="mapfile" type="file" hidden accept=".json"></div>'+
+    '<p class="fine">The optional fresh export checks for stock changes during the count. A missing row stays uncounted. Enter 0 only if someone counted zero.</p>'+errBox+
+    '<div class="actions">'+btn('run','Review counts','primary','id="run"')+btn('close','Cancel')+'</div>',true);
+  for(let i=0;i<3;i++){
+    const input=$('input'+i);input.onchange=()=>{if(input.files[0])loadFile(input.files[0],i);input.value=''};
+    const row=input.closest('.fileLine');
+    row.ondragover=e=>{e.preventDefault();row.classList.add('drag')};
+    row.ondragleave=()=>row.classList.remove('drag');
+    row.ondrop=e=>{e.preventDefault();row.classList.remove('drag'); if(e.dataTransfer.files.length===1)loadFile(e.dataTransfer.files[0],i);else error('Drop just one CSV per row.')};
+  }
+  $('mapfile').onchange=loadMapping;refreshFiles();event('import_open');
+}
+function refreshFiles(){
+  if(!draft)return;
+  const help=['Inventory at the start of the count','SKU, Location, Counted','Optional · Inventory at the end'];
+  for(let i=0;i<3;i++)$('chosen'+i).textContent=draft.names[i]||help[i];
+  $('dropFresh').hidden=!draft.files[2];
+  $('run').disabled=draft.reading>0;
+  $('run').textContent=draft.reading?'Reading…':'Review counts';
+  if(!draft.files[1]){$('fields').replaceChildren();return}
+  const headers=engine.parse(draft.files[1]).headers;
+  const fields=[['sku','SKU'],['location','Location'],['count','Counted units']];
+  $('fields').innerHTML='<h3>Match physical count columns</h3><div class="mapping">'+fields.map(([id,name])=>'<div><label for="field-'+id+'">'+name+'</label><div class="selectWrap"><select id="field-'+id+'"><option value="">Auto-detect</option>'+headers.map(h=>'<option value="'+esc(h)+'"'+(id==='count'&&!engine.isCountColumn(h)?' disabled':'')+(h===draft.mapping[id]?' selected':'')+'>'+esc(h)+'</option>').join('')+'</select>'+icon('ChevronDown')+'</div></div>').join('')+'</div><p class="fine">Use the physical count in units. Inventory balances and product details are disabled. Keep SKUs as text.</p>'+btn('saveMapping','Save mapping','textlink');
+  fields.forEach(([id])=>$('field-'+id).onchange=e=>{draft.mapping[id]=e.target.value});
+}
+async function loadFile(file,i){
+  const d=draft, version=++d.selection[i]; d.files[i]='';d.names[i]=''; d.reading++; $('error').textContent='';
+  if(i===1)d.mapping={};
+  refreshFiles();
+  try{
+    if(!file.size||file.size>15000000)throw Error('Choose a non-empty CSV up to 15 MB.');
+    if(!/\.(csv|tsv|txt)$/i.test(file.name))throw Error('Save this file as UTF-8 CSV first. Excel workbooks are not CSVs.');
+    let text;
+    try{text=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer())}catch{throw Error('Could not read a UTF-8 CSV. Export again as UTF-8.')}
+    if(d!==draft||version!==d.selection[i])return;
+    if(text.includes('\0'))throw Error('Binary data detected. Please use a UTF-8 CSV file.');
+    const parsed=engine.parse(text);
+    if(!parsed.rows.length)throw Error('The file must contain data below the header.');
+    d.files[i]=text;d.names[i]=file.name;
+  }catch(ex){if(d===draft&&version===d.selection[i])error(fileTypes[i]+'. '+ex.message)}
+  finally{d.reading--;if(d===draft)refreshFiles()}
+}
+async function loadMapping(){
+  const d=draft,input=$('mapfile'), file=input.files[0];input.value='';if(!file)return;
+  try{
+    if(!d.files[1])throw Error('Choose a physical count file first.');
+    if(file.size>16384)throw Error('Use a small CountRelay mapping file.');
+    const data=JSON.parse(await file.text());if(d!==draft)return;
+    const headers=engine.parse(d.files[1]).headers;
+    if(data.format!=='countrelay-fields-v1')throw Error('Choose a CountRelay mapping file.');
+    const mapping={};
+    for(const k of ['sku','location','count']){
+      const value=data.fields[k];if(value && !headers.includes(value))throw Error('This mapping does not match the count headers. Check '+k+'.');
+      if(value)mapping[k]=value;
+    }
+    d.mapping=mapping;refreshFiles();$('error').textContent='';
+  }catch(ex){if(d===draft)error('Mapping not applied. '+ex.message)}
+}
+function run(){
+  if(!draft||draft.reading)return;
+  if(!draft.files[0]||!draft.files[1])return error('Choose the Shopify export and the physical count sheet.');
+  try{
+    setData(draft.files,draft.names,draft.mapping,false);close();
+    event('review_ready');toast('Review ready. Check the locations and exceptions before export.');
+  }catch(ex){error(ex.message);event('review_error')}
+}
+
+function exportDialog(){
+  const gaps=visibleRows.filter(needsReview).length;
+  const ready=visibleRows.filter(r=>r.status==='adjust').length;
+  openDialog('Export this view','<p><b>'+num(visibleRows.length)+' filtered rows</b> across all pages. '+(state.isDemo?'This is sample data. Never import these rows into a store.':'No changes are sent to Shopify.')+'</p>'+
+    '<div class="fileLine"><span class="doc">'+icon('FileDown')+'</span><div><b>Review report</b><small>All visible results, original row numbers and reasons. For review only.</small></div>'+btn('report','Save CSV')+'</div>'+
+    '<div class="fileLine"><span class="doc">'+icon('Printer')+'</span><div><b>Blind recount sheet</b><small>'+num(gaps)+' exceptions by location. Quantities hidden. Print or fill in a CSV.</small></div>'+btn('recount','Open','outline',gaps?'':'disabled')+'</div>'+
+    '<div class="fileLine"><span class="doc">'+icon('FileCheck')+'</span><div><b>Shopify adjustments</b><small>'+(state.data.canExport?num(ready)+' eligible rows. Review and select each change.':'Review only. A complete All states export is required.')+'</small></div>'+btn('adjustments','Review','primary',ready && state.data.canExport?'':'disabled')+'</div>'+
+    '<p class="fine">Reports and individual recounts are free. Adjustment exports for a real store and shared staff use require a one-time license. All demo exports are free.</p><div class="actions">'+btn('license','Team license · $39','textlink')+btn('close','Back to table')+'</div>',true);
+  event(state.isDemo?'sample_export_open':'export_open');
+}
+const guardCell = val=>{
+  const s=String(val??'');
+  return '"'+(/^[\s\u200B-\u200F]*[=+\-@＝＋－＠]|^[\t\r\n]/u.test(s)?"'":'')+s.replaceAll('"','""')+'"';
+};
+function exceptions(){
+  return visibleRows.filter(needsReview).sort((a,b)=>a.location.localeCompare(b.location)||a.sku.localeCompare(b.sku));
+}
+function recount(){
+  const data=exceptions();
+  openDialog('Blind recount','<p>'+num(data.length)+' rows grouped by location. Leave the count blank until checked. Fill in actual units, including a confirmed zero. Resolve duplicates and unknown identifiers before comparing again.</p>'+
+    '<p class="fine">Use this as a worksheet. Merge confirmed counts into the original count file. Do not import a recount sheet into Shopify. In spreadsheet apps set the SKU column to text.</p>'+
+    '<div class="actions">'+btn('recountCsv','Save blank CSV','primary')+btn('print','Print sheet')+btn('export','Back','textlink')+'</div>'+errBox);
+}
+function printSheet(){
+  const data=exceptions();
+  if(data.length>1500)return error('Filter by location or SKU to print up to 1,500 rows. CSV supports the full set.');
+  const pages=[];let locationName;
+  for(const r of data){
+    if(locationName!==r.location){locationName=r.location;pages.push({title:locationName,rows:[]})}
+    pages.at(-1).rows.push('<tr><td>'+esc(r.sku)+'</td><td>'+esc(r.title)+'</td><td></td><td></td></tr>');
+  }
+  const frame=document.createElement('iframe');
+  frame.title='Recount print preview';frame.hidden=true;
+  document.body.append(frame);
+  const p=frame.contentDocument;
+  p.open();p.write('<!doctype html><html lang="en"><meta charset="UTF-8"><title>CountRelay recount</title><style>body{font:14px Arial;margin:0;color:#122e26}section+section{break-before:page}table{border-collapse:collapse;width:100%;table-layout:fixed}th,td{border:1px solid #789;text-align:left;overflow-wrap:anywhere;padding:8px;height:22px}tr{break-inside:avoid}th{background:#e6f1ee}h1{font-size:22px}h2{font-size:17px;overflow-wrap:anywhere}</style><body>'+
+    pages.map(loc=>'<section><h1>CountRelay · Blind recount'+(state.isDemo?' · Sample':'')+'</h1><h2>Location — '+esc(loc.title||'Verify location')+'</h2><p>Counted by ______________________ &nbsp; Date and time ______________________</p><p>Enter 0 only for a confirmed zero. Leave uncounted items blank.</p><table><thead><tr><th>SKU</th><th>Product</th><th>Counted units</th><th>Notes</th></tr></thead><tbody>'+loc.rows.join('')+'</tbody></table></section>').join('')+'</body></html>');
+  p.close(); frame.contentWindow.onafterprint=()=>frame.remove();
+  frame.contentWindow.print();
+  setTimeout(()=>frame.remove(),120000);if(!state.isDemo)event('recount');
+}
+let adjustmentPage=1;
+const checked=new Set();
+function adjustments(){
+  checked.clear();adjustmentPage=1;
+  openDialog('Confirm adjustments',
+    (state.isDemo?'<p class="notice">Sample only. Never upload this file into a real store.</p>':'')+
+    '<p>Only rows in this filtered view are eligible. Excluded rows stay unchanged. Verify the physical counts and any sales or transfers since the snapshot.</p>'+
+    (state.files[2]?'':'<p class="notice">No fresh export provided. Changes since the initial snapshot have not been checked.</p>')+
+    '<div id="reviewList" class="verify"></div><div id="reviewNav" class="pager"></div>'+
+    '<p class="fine">This CSV keeps the original On hand (current) for Shopify’s safety check. Review a small batch in <b>Products › Inventory › Import</b>. Keep a backup. If a row fails, export again and recount it.</p>'+
+    (state.isDemo?'':'<label class="choice"><input id="licensed" type="checkbox"><span>My business has a paid CountRelay license covering this store. '+btn('license','License options','textlink')+'</span></label>')+
+    '<label class="choice"><input id="reviewed" type="checkbox"><span>I reviewed the selected rows and understand that importing this file can change inventory.</span></label>'+errBox+
+    '<div class="actions">'+btn('updates','Save selected CSV','primary','id="saveAdjust" disabled')+btn('export','Back')+'</div>',true);
+  drawChecks();
+  $('reviewed').onchange=updateCheckButton;
+  if($('licensed'))$('licensed').onchange=updateCheckButton;
+}
+function updateCheckButton(){
+  $('saveAdjust').disabled=!checked.size||!$('reviewed').checked||(!state.isDemo&&!$('licensed')?.checked);
+  $('saveAdjust').textContent='Save '+num(checked.size)+' selected '+(state.isDemo?'sample ':'')+(checked.size===1?'row':'rows');
+}
+function drawChecks(){
+  const eligible=visibleRows.filter(r=>r.status==='adjust');
+  const start=(adjustmentPage-1)*20;
+  $('reviewList').innerHTML=eligible.slice(start,start+20).map(r=>'<label class="choice"><input type="checkbox" data-check="'+esc(r.id)+'" '+(checked.has(r.id)?'checked':'')+'><span><b>'+esc(r.sku)+'</b> · '+esc(r.location)+' · '+num(r.opening)+' to '+num(r.counted)+' ('+delta(r.diff)+')<br><small>'+esc(r.title)+' · Count row '+esc(r.sourceRows.count.join(', '))+'</small></span></label>').join('');
+  $('reviewList').scrollTop=0;
+  $('reviewNav').innerHTML='<span>'+num(checked.size)+' of '+num(eligible.length)+' selected</span>'+(eligible.length>20?'<div>'+btn('checkPrev','Prev','',start?'':'disabled')+btn('checkNext','Next','',start+20<eligible.length?'':'disabled')+'</div>':'');
+  $('reviewList').onchange=e=>{
+    const c=e.target;if(!c.dataset.check)return;
+    if(c.checked)checked.add(c.dataset.check);else checked.delete(c.dataset.check);
+    $('reviewNav').firstElementChild.textContent=num(checked.size)+' of '+num(eligible.length)+' selected';
+    $('reviewed').checked=false;
+    updateCheckButton();
+  };updateCheckButton();
+}
+function exportUpdates(){
+  if(!checked.size||!$('reviewed').checked||(!state.isDemo&&!$('licensed')?.checked))return;
+  const csv=engine.exportUpdates(state.data,[...checked]);
+  save(state.isDemo?'SAMPLE-ONLY-do-not-import.csv':'countrelay-adjustments.csv',csv);
+  close();toast('CSV prepared. No store was updated.');
+  if(!state.isDemo)event('adjustment_export');
+}
+function license(){
+  openDialog('Team license',
+    '<p><b>Free for individual review.</b> Compare files, inspect every exception, export reports and print a recount sheet without signing up. Try the full export flow on the sample.</p>'+
+    '<h3>Team · $39 USD once</h3><p>One business, all staff and locations. Includes shared use of the v1 offline tool and adjustment CSV exports for your own stores.</p>'+
+    '<h3>Agency · $119 USD once</h3><p>For one operator or agency working for up to five client businesses. Keep client files separate. Share your reports, not copies of the tool for resale.</p>'+
+    '<p class="fine">Your paid receipt is the license. No subscription or activation server. The complete tool is available to download before payment. The license works on trust. No store integration, file processing service or guaranteed import is included.</p>'+
+    '<div class="actions">'+(CHECKOUT?'<a class="btn primary" target="_blank" rel="noopener noreferrer" href="'+esc(CHECKOUT)+'">Team · Pay $39 with PayPal</a>':btn('team','Request $39 invoice','primary'))+btn('agency','Request $119 invoice')+'</div>'+
+    '<div class="actions">'+btn('offline','Download offline tool','textlink')+btn('feedback','Ask a question','textlink')+'</div>');
+  event('license_view');
+}
+function contact(kind){
+  const order=kind==='team'||kind==='agency',team=kind==='team', heading=order?(team?'Team · $39 USD':'Agency · $119 USD'):'Feedback';
+  if(!online){
+    openDialog(heading,'<p>This is the offline copy. To send a request, open CountRelay online. No file or count information will be carried over.</p><a class="btn primary" href="'+SITE+'/?ref=offline#'+(order?'license':'feedback')+'" target="_blank" rel="noopener noreferrer">Open online form</a>');return;
+  }
+  openDialog(heading,'<form id="contactForm">'+
+    (order?'<p>Request a one-time PayPal invoice for CountRelay v1. No charge now. Check the price and seller on the invoice before paying. Your paid receipt covers '+(team?'one business.':'one agency and up to five client businesses.')+'</p>':'<p>What made this count harder than it should be? Please leave out real SKUs, store data, credentials and payment details.</p>')+
+    '<label for="mail">Email for '+(order?'the invoice':'a reply (optional)')+'</label><input id="mail" type="email" maxlength="200" autocomplete="email" '+(order?'required':'')+'>'+
+    '<label for="message">'+(order?'Question (optional)':'What happened?')+'</label><textarea id="message" maxlength="800" '+(order?'':'required')+' placeholder="'+(order?'Please omit private inventory data.':'Describe the issue without pasting your data.')+'"></textarea>'+
+    '<label class="choice"><input type="checkbox" required><span>I agree to share these fields with the CountRelay operator only to handle this '+(order?'invoice request.':'feedback.')+' Inventory files are never attached.</span></label>'+
+    '<p class="fine">An AI assistant may help review your request. Responses are handled manually. '+btn('privacy','Privacy','textlink')+'</p>'+errBox+
+    '<div class="actions"><button class="primary" type="submit">'+(order?'Request PayPal invoice':'Send feedback')+'</button>'+btn(order?'license':'close',order?'Back':'Cancel')+'</div></form>');
+  const form=$('contactForm');
+  form.onsubmit=async e=>{
+    e.preventDefault();if(!form.reportValidity())return;
+    const email=$('mail').value.trim(), message=$('message').value.trim();
+    if(!order&&!message)return error('Add a short message.');
+    const send=form.querySelector('[type=submit]');send.disabled=true;send.textContent='Sending…';
+    try{
+      const response=await post('ticket',{kind});
+      if(!response.ok)throw Error('The form is busy. Try again in a few minutes.');
+      const {nonce}=await response.json();
+      const res=await post('request',{nonce,kind,email,message,channel,consent:true});
+      const result=await res.json();
+      if(!res.ok||!result.reference)throw Error(result.error||'No confirmation received. Check your connection.');
+      if(!form.isConnected)return;
+      openDialog(order?'Invoice requested':'Feedback received','<p>Reference <b>'+esc(result.reference)+'</b></p><p>'+(order?'This is a request only. No charge was made. Wait for a separate PayPal invoice before paying.':'Thank you. No inventory files were sent.')+'</p>'+btn('close','Done','primary'));
+    }catch(ex){if(form.isConnected){error('Submission not confirmed. '+ex.message);send.disabled=false;send.textContent='Try again'}}
+  };
+  if(order)event('invoice_open');
+}
+function guide(){
+  openDialog('CSV guide',
+    '<h3>1. Export the starting quantities</h3><p>In Shopify, open <b>Products › Inventory › Export</b> and choose <b>All states</b>. Include the relevant locations. Keep the original Handle, option values, SKU, Location and On hand (current). Old <b>On hand</b> files are review-only. An Available-only or product export cannot supply the on-hand snapshot.</p>'+
+    '<h3>2. Count physical units</h3><p>Use one row per SKU and location. Record on-hand units, including committed and unavailable items physically present. Exclude incoming stock. Convert cases and dozens into pieces first. A missing count never becomes zero.</p>'+
+    '<div class="actions">'+btn('countTemplate','Count template')+btn('allSamples','Sample files','textlink')+'</div>'+
+    '<h3>3. Check what moved</h3><p>Choose an optional second All states export made after counting. A change triggers manual review. Two equal snapshots can hide movements that cancel out. Always check recent sales and transfers.</p>'+
+    '<h3>4. Review before changing stock</h3><p>Select a row for its source lines. Resolve missing counts, duplicates and suspicious identifiers separately. Export only checked adjustments. Never upload the review report, a blind recount sheet or sample data to Shopify.</p>'+
+    '<p class="fine">Use UTF-8 CSV or TSV, up to 15 MB, 50,000 data rows and 128 columns per file. Import SKUs as text in spreadsheet software to preserve leading zeros. The tool does not connect to a store. Test a small batch with a backup. '+ 
+    '<a href="https://help.shopify.com/en/manual/inventory-and-locations/setup/inventory-csv" target="_blank" rel="noopener noreferrer">Shopify inventory CSV help</a></p><div class="actions">'+btn('import','Choose files','primary')+btn('close','Close')+'</div>',true);
+}
+function privacy(){
+  openDialog('Privacy and storage','<h3>Inventory stays local</h3><p>CountRelay reads files in this browser tab. It does not send their contents, names, SKU counts or column mappings to the operator. Downloaded reports and saved mappings are yours to protect. Reset or close this tab to clear the working review.</p>'+
+    '<h3>Online requests</h3><p>Only the details you submit using our feedback or invoice form go to the operator’s private database. They may be reviewed with AI assistance for support and invoicing. We do not sell your contact data or use it for mailing lists. A requested invoice uses PayPal. Never send passwords, customer details or actual stock files. Use Feedback for a removal request with the reference.</p>'+
+    '<h3>Product measurement</h3><p>The online tool counts broad actions such as opening a sample or requesting an export, grouped by day and a small list of referral sources. No advertising cookies, individual identifiers or raw URLs are stored in these counters. The host may process normal web request logs. The downloaded tool sends no usage events.</p>'+btn('close','Done','primary'));
+}
+function offline(){
+  if(!online){return toast('This file is already the offline tool. Keep a copy on your device.')}
+  const a=document.createElement('a');a.href='/CountRelay.html';a.download='CountRelay.html';document.body.append(a);a.click();a.remove();event('download');
+}
+function focusSku(sku){
+  if($('modal').open)close();
+  filter='all';page=1;$('search').value=sku;$('location').value='';render();$('search').focus();document.querySelector('.toolbar').scrollIntoView({block:'center'});
+}
+$('search').oninput=$('location').onchange=()=>{page=1;render()};
+document.addEventListener('click',e=>{
+  const target=e.target.closest('[data-act]'), tr=e.target.closest('tr[data-id]');
+  if(!target&&tr){details(tr.dataset.id);return}
+  if(!target||target.disabled)return;
+  const {act,index,sku,to}=target.dataset;
+  try{
+    switch(act){
+      case 'guide': guide();break;
+      case 'feedback':case 'team':case 'agency':contact(act);break;
+      case 'privacy':privacy();break;case 'license':license();break;
+      case 'offline':offline();break;
+      case 'example':if(!state.isDemo){openDialog('See the example','<p>Loading the sample will clear the current review. Save any exports you want to keep first.</p><div class="actions">'+btn('toExample','Show sample','primary')+btn('close','Cancel')+'</div>');break}focusSku('KEY-06');break;
+      case 'toExample':sample();focusSku('KEY-06');break;
+      case 'same':focusSku(sku);break;
+      case 'peek':peek(+index);break;
+      case 'fresh':if(state.isDemo)peek(2);else importDialog(true);break;
+      case 'downloadSample':save('sample-'+defaultNames[+index],fixtures[+index]);break;
+      case 'allSamples':openDialog('Sample CSV files','<p>For testing only. Select each file to download it, then load the set with Use my files.</p><div class="actions">'+defaultNames.map((name,i)=>btn('downloadSample',name,'outline','data-index="'+i+'"')).join('')+'</div><div class="actions">'+btn('guide','Back to guide','textlink')+'</div>');break;
+      case 'countTemplate':save('physical-count.csv','SKU,Location,Counted\r\n');break;
+      case 'import':importDialog();break;case 'pick':$('input'+index).click();break;
+      case 'unpick':draft.selection[2]++;draft.files[2]='';draft.names[2]='';refreshFiles();break;
+      case 'readMapping':$('mapfile').click();break;
+      case 'saveMapping':if(!Object.values(draft.mapping).some(Boolean)){error('Select one or more column names instead of Auto-detect to save a mapping.');break}save('countrelay-fields.json',JSON.stringify({format:'countrelay-fields-v1',fields:draft.mapping},null,2),'application/json');$('error').textContent='';break;
+      case 'run':run();break;
+      case 'close':close();break;
+      case 'reset':if(!state.isDemo){openDialog('Clear this review?','<p>This removes the working files from this tab and reloads the example. The original files on your device stay untouched.</p><div class="actions">'+btn('reload','Clear and reset','primary')+btn('close','Cancel')+'</div>')}else{sample();toast('Sample restored.')}break;
+      case 'reload':sample();checked.clear();close();break;
+      case 'details':details(tr.dataset.id);break;
+      case 'stat':$('search').value='';$('location').value='';filter=target.dataset.filter;page=1;render();break;
+      case 'filter':filter=target.dataset.filter;page=1;render();break;
+      case 'clear':$('search').value='';$('location').value='';filter='all';page=1;render();break;
+      case 'page':page=+to;render();break;
+      case 'export':exportDialog();break;
+      case 'report':save(state.isDemo?'sample-review.csv':'countrelay-review.csv',engine.exportReport(visibleRows));if(!state.isDemo)event('report');break;
+      case 'recount':recount();break;
+      case 'recountCsv':save('countrelay-recount.csv','\uFEFFSKU,Location,Product,Counted\r\n'+exceptions().map(r=>[r.sku,r.location,r.title,''].map(guardCell).join(',')).join('\r\n')+'\r\n');if(!state.isDemo)event('recount');break;
+      case 'print':printSheet();break;
+      case 'adjustments':adjustments();break;
+      case 'checkPrev':adjustmentPage--;drawChecks();break;
+      case 'checkNext':adjustmentPage++;drawChecks();break;
+      case 'updates':exportUpdates();break;
+    }
+  }catch(ex){error(ex.message)}
+});
+function entry(){
+  if(location.hash==='#license')license();
+  if(location.hash==='#feedback')contact('feedback');
+  if(location.hash==='#sample')focusSku('KEY-06');
+  if(location.hash==='#guide')guide();
+}
+sample();entry();window.addEventListener('hashchange',entry);
+if(document.visibilityState==='visible')event('open');
+else document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')event('open')});
+})();
+</script>
+<!--
+ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+---
+
+The following Lucide icons are derived from the Feather project:
+
+airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out
+
+The MIT License (MIT) (for the icons listed above)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-->
+</body></html>
