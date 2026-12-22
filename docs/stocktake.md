@@ -17,7 +17,9 @@ Open the included CountRelay HTML file. To test file selection, choose **Use my 
 
 **Check a difference.** BTL-03 has 10 on hand in both exports and 12 units counted. The sample adjustment should keep 10 in the current column and propose 12 in the new column. A missing row, an unknown SKU, a duplicate and a moved row are withheld from the adjustment file.
 
-**Look for an offset.** Search for KEY-06. The two location differences cancel. Confirm which location physically holds the goods. Check transfers before making either adjustment.
+**Look for an offset.** Choose Check locations. Two differences cancel for KEY-06. Choose Recount this view, then Save blank CSV. The two worksheet rows should contain the same SKU and different locations, with neither quantity filled in. Check transfers before making either adjustment.
+
+**Try a wider count.** Clear the filters. Open Export, then Blind recount sheet. Use All filtered rows to get a blank working copy of all ten rows. For a single location, select that location first. A filtered worksheet covers only the selected rows.
 
 ## Try breaking a copy
 

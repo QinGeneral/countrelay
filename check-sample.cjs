@@ -17,6 +17,8 @@ assert.equal(rows.filter(r=>r.status==='adjust').length,3);
 assert.equal(rows.filter(r=>r.status==='missed').length,2);
 assert.equal(items('SOC-04')[0].status,'moved');
 assert.equal(items('KEY-06').length,2);
+assert.equal(review.offsets.length,1);
+assert.deepEqual(Array.from(review.offsets,key=>[key.sku,key.opening,key.counted,key.ids.length]),[['KEY-06',11,11,2]]);
 assert.deepEqual(Array.from(items('KEY-06'),r=>r.diff),[-2,2]);
 assert.equal(items('MUG-07')[0].counted,0);
 assert.throws(()=>exportUpdates(review,[items('SOC-04')[0].id]));

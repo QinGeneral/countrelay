@@ -1,5 +1,7 @@
 # CountRelay
 
+[中文操作指南](README.zh-CN.md) · [Watch the 24-second walkthrough](https://github.com/QinGeneral/countrelay/releases/latest/download/CountRelay-demo.mp4)
+
 **Offline Shopify inventory reconciliation by SKU and location.** Start with a Shopify inventory export and a physical count. A second export can flag quantities that changed while people were counting.
 
 [Download the single HTML file](https://github.com/QinGeneral/countrelay/releases/latest/download/CountRelay.html) · [Download the complete kit](https://github.com/QinGeneral/countrelay/releases/latest/download/CountRelay-kit.zip) · [See the example files](sample/)
@@ -14,9 +16,16 @@
 | KEY-06 | Warehouse | 3 | 5 | +2 |
 | **Total** | | **11** | **11** | **0** |
 
-Open the downloaded `CountRelay.html` in a desktop browser. The sample is already loaded. Search for `KEY-06` and open either row. A transfer, a misplaced box or a simple counting mistake could explain this. Recount both locations before changing the records.
+Open the downloaded `CountRelay.html` in a desktop browser. The sample is already loaded. Choose **Check locations**, then **Recount this view**. The worksheet includes both locations and hides the expected quantities. A transfer, a misplaced box or a simple counting mistake could explain the discrepancy. Recount both locations before changing the records.
+
+![CountRelay showing a hidden stock discrepancy and a blind recount for both locations](docs/walkthrough.webp)
+
+<details>
+<summary>Desktop preview</summary>
 
 ![CountRelay sample showing missed rows, a difference and a change during counting](docs/review.png)
+
+</details>
 
 ## Review your own stocktake
 

@@ -98,6 +98,18 @@ td b{font-weight:610;color:#111b19}td small{font:400 .822em/1.25 ui-monospace,SF
 .tag.moved{background:#e7dcff;color:#292044}
 .tag.adjust{background:#ccedef;color:#0c3234}
 .tag.invalid,.tag.collision,.tag.duplicate{background:#ffe1db;color:#852b19}
+.offsets:empty{display:none}
+.offsets{display:flex;align-items:center;gap:.7em;padding:.48em 1em;margin-top:.84em;border-radius:9px;background:#e7f7ef;color:#134b3e;font-size:.925em;line-height:1.35}
+.offsets>span{flex:1;overflow-wrap:anywhere}.offsets>b{align-self:center}
+.offsets button{white-space:nowrap;min-height:34px}
+.offsets button+button{border-left:1px solid #aed1c0;padding-left:.9em}
+.peerHint{display:block;color:#794200;font-size:.9em;font-weight:550;margin-top:.2em}
+.recountScope{display:block;width:100%;margin:0 0 .85em;font-weight:500}
+@media(max-width:780px){
+ .offsets{flex-wrap:wrap;align-items:flex-start;gap:.2em .72em;padding:.7em 1em}
+ .offsets>span{flex:1 0 80%}.offsets>svg{margin-top:.08em}
+ .offsets button{min-height:36px}.offsets button:first-of-type{margin-left:1.94em}
+}
 .icon{width:40px;height:40px;color:var(--ink);border-radius:7px}
 .pager{padding:.98em 0 1.25em;justify-content:space-between;font-size:.94em;line-height:1.25}
 .pager>div{gap:.76em}.pager button{min-width:2.15em;min-height:2.15em;gap:.2em;font-size:.95em;padding:.32em .73em;border:1.5px solid var(--line);border-radius:8px}
@@ -207,6 +219,32 @@ body:has(dialog[open]){overflow:hidden}
  .tabs{gap:1.22em}
  td small{font-family:"SFMono-Regular",Menlo,Consolas,monospace}
 }
+/* Keep both sides of a difference visible on a narrow stockroom screen. */
+@media(max-width:760px){
+ .tablewrap{overflow:visible;border:none}
+ .tablewrap table,.tablewrap tbody{display:block;min-width:0;width:100%}
+ .tablewrap thead{position:absolute;clip-path:inset(50%);overflow:hidden;width:1px;height:1px;white-space:nowrap}
+ .tablewrap tr[data-id]{display:grid;position:relative;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px 2px;
+   padding:13px 13px 12px;border:1px solid var(--line);border-radius:11px;margin-bottom:10px}
+ .tablewrap tr[data-id] td{display:block;width:auto;height:auto;padding:0;border:none;min-width:0;font-size:16px;text-align:left}
+ .tablewrap tr[data-id] td:first-child{grid-row:1;grid-column:1/4;padding-right:53px}
+ .tablewrap td b{font-size:1.04em}.tablewrap td small{margin-top:3px}
+ .tablewrap tr[data-id] td:nth-child(2){grid-row:2;grid-column:1/-1;color:#416258;font-size:14px;margin-bottom:4px;font-weight:570}
+ .tablewrap tr[data-id] td:nth-child(n+3):nth-child(-n+6){grid-row:3;border-top:1px solid #cfdfdb;padding:8px 0 0;text-align:center;font-weight:650;font-size:18px}
+ .tablewrap tr[data-id] td:nth-child(n+3):nth-child(-n+6):before{display:block;color:#4c635f;font-size:12px;font-weight:490;margin-bottom:4px}
+ .tablewrap tr[data-id] td:nth-child(3):before{content:'Opening'}
+ .tablewrap tr[data-id] td:nth-child(4):before{content:'Counted'}
+ .tablewrap tr[data-id] td:nth-child(5):before{content:'Latest'}
+ .tablewrap tr[data-id] td:nth-child(6):before{content:'Diff'}
+ .tablewrap tr[data-id] td:nth-child(7){position:absolute;top:13px;right:37px}
+ .tablewrap .tag{font-size:13px;padding:.35em .62em;border-radius:7px}
+ .tablewrap tr[data-id] td:last-child{position:absolute;top:6px;right:2px}
+ .tablewrap .icon{width:36px}
+ .tablewrap+.pager{padding-top:.4em}
+ .tablewrap tr:not([data-id]){display:block}
+ .tablewrap td.empty{display:block;height:auto;border:none}
+ .tablewrap:focus-visible{outline-offset:4px}
+}
 </style>
 </head>
 <body>
@@ -238,6 +276,7 @@ body:has(dialog[open]){overflow:hidden}
   <button data-act="stat" data-filter="moved"><span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>Changed since export</span><strong>–</strong></button>
   <button data-act="stat" data-filter="adjust"><span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/></svg><span id="ready">Ready to adjust</span></span><strong>–</strong></button>
  </div>
+ <div id="offsets" class="offsets" aria-live="polite"></div>
  <div class="toolbar">
   <div class="tabs" role="group" aria-label="Row view">
    <button data-act="filter" data-filter="all" aria-pressed="true">All rows</button>
@@ -265,7 +304,7 @@ body:has(dialog[open]){overflow:hidden}
   <p>Download the complete tool for a stockroom without Wi-Fi. Review differences for free. A $39 one-time team license covers shared use and adjustment exports for one business.</p>
   <div class="actions"><button class="outline" data-act="offline"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>Download offline tool</button><button class="textlink" data-act="license">License details</button></div></div>
  </section>
- <footer><div>CountRelay v1.0.1 · Independent tool for Shopify merchants</div><div><button data-act="privacy">Privacy</button><button data-act="guide">File formats</button><button data-act="feedback">Contact</button></div></footer>
+ <footer><div>CountRelay v1.1.0 · Independent tool for Shopify merchants</div><div><button data-act="privacy">Privacy</button><button data-act="guide">File formats</button><button data-act="feedback">Contact</button></div></footer>
 </main>
 <dialog id="modal" aria-labelledby="dialogHeading"><div class="dialogTop"><h2 id="dialogHeading"></h2><button class="icon" data-act="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div><div class="dialogBody" id="dialogBody"></div></dialog>
 <div id="toast" role="status" aria-live="polite" hidden></div>
@@ -634,6 +673,33 @@ body:has(dialog[open]){overflow:hidden}
     return ['adjust', 'Physical count differs from opening on hand. Confirm the count before applying.'];
   }
 
+  // An offset is only a review hint. It never changes a row's status or
+  // eligibility for export. A null entry permanently excludes that exact SKU.
+  function trackOffset(bySku, {sku, first, last}, row) {
+    let candidate = bySku.get(sku);
+    if (candidate === null) return;
+    if (row.status !== 'adjust' && row.status !== 'matched') {
+      bySku.set(sku, null);
+      return;
+    }
+    function sameVariant(a, b) {
+      return a.handle === b.handle && a.options.every((v, i) => v === b.options[i]) &&
+        a.optionNames.every((v, i) => v === b.optionNames[i]);
+    }
+    if (!candidate) {
+      candidate = {first, last, ids: [], opening: 0n, counted: 0n};
+      bySku.set(sku, candidate);
+    } else if (!sameVariant(first, candidate.first) || (last && !sameVariant(last, candidate.last))) {
+      bySku.set(sku, null);
+      return;
+    }
+    // Each accepted group is one distinct location. Integer sums must be
+    // exact even if negative opening stock cancels a large positive subtotal.
+    candidate.opening += BigInt(row.opening);
+    candidate.counted += BigInt(row.counted);
+    if (row.status === 'adjust') candidate.ids.push(row.id);
+  }
+
   function reconcile(openingText, countText, latestText = '', mapping = {}) {
     const warnings = [];
     const opening = stock(openingText, 'Opening export', warnings);
@@ -761,13 +827,19 @@ body:has(dialog[open]){overflow:hidden}
 
     const rows = [];
     const updates = new Map();
+    const bySku = new Map();
     const prefix = 'run' + (++run) + '-';
     const sameIdentity = !!(latest && latest.identity && opening.identity);
     const sameBin = !!(latest && (opening.cols.bin >= 0 || latest.cols.bin >= 0));
 
     for (const group of groups.values()) {
       const {sku, location, first, physical, last, sourceRows} = group;
-      if (!first && !physical) continue;
+      if (!first && !physical) {
+        // A location found only in the latest export makes the SKU incomplete,
+        // even though it has no display row in the opening/count review.
+        if (compatible) bySku.set(sku, null);
+        continue;
+      }
       const [status, reason] = resultStatus(group, !!latest, sameIdentity, sameBin);
       const start = sourceRows.opening.length === 1 ? first.value : null;
       const counted = sourceRows.count.length === 1 ? physical.value : null;
@@ -779,12 +851,19 @@ body:has(dialog[open]){overflow:hidden}
         status, reason, sourceRows
       };
       rows.push(row);
+      if (compatible) trackOffset(bySku, group, row);
       if (status === 'adjust' && compatible) {
         // Export from the verified source snapshot, never mutable UI values.
         updates.set(row.id, {row, sku, location, counted, start, first});
       }
     }
-    const result = {rows, warnings, canExport: compatible};
+    const offsets = [];
+    for (const [sku, candidate] of bySku) {
+      if (!candidate || candidate.ids.length < 2 || candidate.opening !== candidate.counted) continue;
+      const total = Number(candidate.counted);
+      if (Number.isSafeInteger(total)) offsets.push({sku, ids: candidate.ids, opening: total, counted: total});
+    }
+    const result = {rows, warnings, canExport: compatible, offsets};
     const {values} = opening.cols;
     const optionHeaders = values.map((index, n) => {
       if (index < 0) return null;
@@ -865,7 +944,7 @@ body:has(dialog[open]){overflow:hidden}
 const engine = globalThis.CountRelayEngine;
 const icons = {"Layers2":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M13 13.74a2 2 0 0 1-2 0L2.5 8.87a1 1 0 0 1 0-1.74L11 2.26a2 2 0 0 1 2 0l8.5 4.87a1 1 0 0 1 0 1.74z\"/><path d=\"m20 14.285 1.5.845a1 1 0 0 1 0 1.74L13 21.74a2 2 0 0 1-2 0l-8.5-4.87a1 1 0 0 1 0-1.74l1.5-.845\"/></svg>","File":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/></svg>","KeyRound":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z\"/><circle cx=\"16.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/></svg>","Upload":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M12 3v12\"/><path d=\"m17 8-5-5-5 5\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/></svg>","Eye":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg>","RefreshCw":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"/><path d=\"M8 16H3v5\"/></svg>","RotateCcw":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/></svg>","Lock":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 10 0v4\"/></svg>","SquareCheck":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"m9 12 2 2 4-4\"/></svg>","TriangleAlert":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/></svg>","ArrowRightLeft":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"m16 3 4 4-4 4\"/><path d=\"M20 7H4\"/><path d=\"m8 21-4-4 4-4\"/><path d=\"M4 17h16\"/></svg>","SlidersHorizontal":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M10 5H3\"/><path d=\"M12 19H3\"/><path d=\"M14 3v4\"/><path d=\"M16 17v4\"/><path d=\"M21 12h-9\"/><path d=\"M21 19h-5\"/><path d=\"M21 5h-7\"/><path d=\"M8 10v4\"/><path d=\"M8 12H3\"/></svg>","Search":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/></svg>","ChevronDown":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"m6 9 6 6 6-6\"/></svg>","ChevronRight":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"m9 18 6-6-6-6\"/></svg>","ChevronLeft":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"m15 18-6-6 6-6\"/></svg>","Download":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M12 15V3\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><path d=\"m7 10 5 5 5-5\"/></svg>","X":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/></svg>","Check":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M20 6 9 17l-5-5\"/></svg>","CircleHelp":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3\"/><path d=\"M12 17h.01\"/></svg>","FileDown":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M12 18v-6\"/><path d=\"m9 15 3 3 3-3\"/></svg>","Printer":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2\"/><path d=\"M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6\"/><rect x=\"6\" y=\"14\" width=\"12\" height=\"8\" rx=\"1\"/></svg>","FileCheck":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"m9 15 2 2 4-4\"/></svg>","CircleCheck":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m9 12 2 2 4-4\"/></svg>","CircleAlert":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><line x1=\"12\" x2=\"12\" y1=\"8\" y2=\"12\"/><line x1=\"12\" x2=\"12.01\" y1=\"16\" y2=\"16\"/></svg>","FileSpreadsheet":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M8 13h2\"/><path d=\"M14 13h2\"/><path d=\"M8 17h2\"/><path d=\"M14 17h2\"/></svg>","ClipboardCheck":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\" ry=\"1\"/><path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\"/><path d=\"m9 14 2 2 4-4\"/></svg>","ListChecks":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M13 5h8\"/><path d=\"M13 12h8\"/><path d=\"M13 19h8\"/><path d=\"m3 17 2 2 4-4\"/><path d=\"m3 7 2 2 4-4\"/></svg>","Mail":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7\"/><rect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"2\"/></svg>","Globe":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20\"/><path d=\"M2 12h20\"/></svg>","ArrowUpRight":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M7 7h10v10\"/><path d=\"M7 17 17 7\"/></svg>","ListFilter":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M2 5h20\"/><path d=\"M6 12h12\"/><path d=\"M9 19h6\"/></svg>","Tags":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M13.172 2a2 2 0 0 1 1.414.586l6.71 6.71a2.4 2.4 0 0 1 0 3.408l-4.592 4.592a2.4 2.4 0 0 1-3.408 0l-6.71-6.71A2 2 0 0 1 6 9.172V3a1 1 0 0 1 1-1z\"/><path d=\"M2 7v6.172a2 2 0 0 0 .586 1.414l6.71 6.71a2.4 2.4 0 0 0 3.191.193\"/><circle cx=\"10.5\" cy=\"6.5\" r=\".5\" fill=\"currentColor\"/></svg>","Info":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 16v-4\"/><path d=\"M12 8h.01\"/></svg>","MessageSquare":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z\"/></svg>"};
 const fixtures = ["Handle,Title,Option1 Name,Option1 Value,SKU,Location,On hand (current),On hand (new)\ncanvas-tote,Canvas tote,Title,Default Title,BAG-01,Main store,24,\nribbed-beanie,Ribbed beanie,Title,Default Title,HAT-02,Warehouse,18,\ntravel-flask,Travel flask,Title,Default Title,BTL-03,Main store,10,\nwool-socks,Wool socks,Title,Default Title,SOC-04,Warehouse,32,\nlinen-cap,Linen cap,Title,Default Title,CAP-05,Main store,6,\nbrass-keyring,Brass keyring,Title,Default Title,KEY-06,Main store,8,\nbrass-keyring,Brass keyring,Title,Default Title,KEY-06,Warehouse,3,\ncamp-mug,Camp mug,Title,Default Title,MUG-07,Warehouse,0,\nfield-notes,Field notebook,Title,Default Title,PAD-08,Main store,7,\nwire-basket,Wire basket,Title,Default Title,BOX-09,Warehouse,21,\n","SKU,Location,Counted\nBAG-01,Main store,24\nBTL-03,Main store,12\nSOC-04,Warehouse,30\nCAP-05,Main store,6\nKEY-06,Main store,6\nKEY-06,Warehouse,5\nMUG-07,Warehouse,0\nBOX-09,Warehouse,21\n","Handle,Title,Option1 Name,Option1 Value,SKU,Location,On hand (current),On hand (new)\ncanvas-tote,Canvas tote,Title,Default Title,BAG-01,Main store,24,\nribbed-beanie,Ribbed beanie,Title,Default Title,HAT-02,Warehouse,18,\ntravel-flask,Travel flask,Title,Default Title,BTL-03,Main store,10,\nwool-socks,Wool socks,Title,Default Title,SOC-04,Warehouse,36,\nlinen-cap,Linen cap,Title,Default Title,CAP-05,Main store,6,\nbrass-keyring,Brass keyring,Title,Default Title,KEY-06,Main store,8,\nbrass-keyring,Brass keyring,Title,Default Title,KEY-06,Warehouse,3,\ncamp-mug,Camp mug,Title,Default Title,MUG-07,Warehouse,0,\nfield-notes,Field notebook,Title,Default Title,PAD-08,Main store,7,\nwire-basket,Wire basket,Title,Default Title,BOX-09,Warehouse,21,\n"];
-const SITE = 'https://countrelay.hanzhang.chatgpt.site', VERSION = '1.0.1', CHECKOUT = '';
+const SITE = 'https://countrelay.hanzhang.chatgpt.site', VERSION = '1.1.0', CHECKOUT = '';
 const online = /^https?:$/.test(location.protocol);
 const query = new URLSearchParams(location.search);
 const referrals = {listedbyagent:'listedbyagent', 'botpages.net':'botpages',techtools:'techtools',ignlab:'ignlab',reddit:'reddit',github:'github',x:'x',docs:'docs',offline:'offline',qa:'qa',postlaunchkit:'postlaunchkit'};
@@ -922,7 +1001,9 @@ function sample(){
 function setData(files,names,mapping,isDemo){
   const data=engine.reconcile(...files,mapping);
   if(!data.rows.length) throw Error('No rows to review. Check your opening export.');
-  state={files,names,mapping,isDemo,data};
+  const offsetRows=new Map();
+  for(const group of data.offsets) for(const id of group.ids)offsetRows.set(id,group);
+  state={files,names,mapping,isDemo,data,offsetRows};
   $('dataMode').textContent=isDemo?'Sample data':'Your files';
   $('choose').innerHTML=icon('Upload')+(isDemo?'Use my files':'Change files');
   [...$('tray').querySelectorAll('small')].forEach((el,i)=>{
@@ -938,6 +1019,24 @@ function setData(files,names,mapping,isDemo){
   $('stats').querySelectorAll('strong').forEach((el,i)=>el.textContent=metrics[i]);
   $('search').value=''; $('location').value=''; filter='all';page=1; render();
 }
+function offsetBar(){
+  const groups=state.data.offsets, active=filter==='offsets';
+  if(!groups.length){$('offsets').replaceChildren();return}
+  const first=groups[0];
+  const overview=groups.length===1
+    ? '<b>'+esc(first.sku)+'</b> · '+num(first.opening)+' on hand, '+num(first.counted)+' counted. Differences cancel across '+num(first.ids.length)+' locations.'
+    : '<b>'+num(groups.length)+' SKUs</b> have equal totals but different counts by location.';
+  $('offsets').innerHTML=icon('ArrowRightLeft')+'<span>'+overview+'</span>'+
+    (active?btn('recount','Recount this view','textlink',visibleRows.length?'':'disabled')+btn('clear','Clear','textlink'):
+      btn('offsets','Check locations','textlink'));
+}
+function showOffsets(){
+  if(!state.data.offsets.length)return;
+  $('search').value='';$('location').value='';filter='offsets';page=1;render();
+  $('offsets').scrollIntoView({block:'start'});
+  $('offsets').querySelector('button').focus({preventScroll:true});
+  if(!state.isDemo)event('offset_review');
+}
 function render(){
   const search=$('search').value.trim().toLowerCase(), place=$('location').value;
   for(const b of document.querySelectorAll('.tabs button')){
@@ -948,6 +1047,7 @@ function render(){
     if(place && r.location!==place) return false;
     if(search && !r.sku.toLowerCase().includes(search) && !r.title.toLowerCase().includes(search))return false;
     if(filter==='review')return needsReview(r);
+    if(filter==='offsets')return state.offsetRows.has(r.id);
     return filter==='all'||r.status===filter;
   });
   const last=Math.max(1,Math.ceil(visibleRows.length/pageSize));
@@ -963,13 +1063,15 @@ function render(){
   for(const n of numbers){if(n>previous+1)controls+='<span>…</span>';controls+=pageButton(n,num(n));previous=n}
   $('pages').innerHTML=controls+pageButton(page+1,'Next'+icon('ChevronRight'));
   $('export').disabled=!visibleRows.length;
+  offsetBar();
 }
 function details(id){
   const r=state.data.rows.find(x=>x.id===id);if(!r)return;
   const info=[['SKU',r.sku||'Missing'],['Location',r.location||'Missing'],['Opening',num(r.opening)],['Counted',num(r.counted)],['Latest',num(r.latest)],['Counted − opening',delta(r.diff)],['Opening rows',r.sourceRows.opening.join(', ')||'—'],['Count rows',r.sourceRows.count.join(', ')||'—'],['Latest rows',r.sourceRows.latest.join(', ')||'—']];
-  const peers=state.data.rows.filter(x=>x.sku===r.sku&&x.id!==id&&x.status==='adjust'&&r.status==='adjust'&&x.diff===-r.diff);
+  const peers=state.offsetRows.has(id)?state.data.rows.filter(x=>x.id!==id&&state.offsetRows.get(x.id)===state.offsetRows.get(id)):[];
+  const peerText=peers.length===1?'The opposite difference appears at '+esc(peers[0].location):'The difference balances across '+num(peers.length)+' other locations';
   openDialog('Row review','<div class="titleLine"><h3>'+esc(r.title||r.sku||'Item')+'</h3>'+label(r)+'</div><p>'+esc(r.reason)+'</p>'+
-    (peers.length?'<p class="notice">The opposite difference appears at '+esc(peers.map(p=>p.location).join(', '))+'. Check transfer records before adjusting either location.</p>':'')+
+    (peers.length?'<p class="notice">'+peerText+'. Recount and check transfer records before adjusting any location.</p>':'')+
     '<dl class="details">'+info.map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+esc(v)+'</dd></div>').join('')+'</dl><p class="fine">Row numbers refer to the original CSV, including its header. A dash means there is no single usable value.</p><div class="actions">'+btn('close','Back to review','primary')+(r.sku?btn('same','Show this SKU','','data-sku="'+esc(r.sku)+'"'):'')+'</div>');
 }
 function peek(i){
@@ -1058,7 +1160,7 @@ function exportDialog(){
   const ready=visibleRows.filter(r=>r.status==='adjust').length;
   openDialog('Export this view','<p><b>'+num(visibleRows.length)+' filtered rows</b> across all pages. '+(state.isDemo?'This is sample data. Never import these rows into a store.':'No changes are sent to Shopify.')+'</p>'+
     '<div class="fileLine"><span class="doc">'+icon('FileDown')+'</span><div><b>Review report</b><small>All visible results, original row numbers and reasons. For review only.</small></div>'+btn('report','Save CSV')+'</div>'+
-    '<div class="fileLine"><span class="doc">'+icon('Printer')+'</span><div><b>Blind recount sheet</b><small>'+num(gaps)+' exceptions by location. Quantities hidden. Print or fill in a CSV.</small></div>'+btn('recount','Open','outline',gaps?'':'disabled')+'</div>'+
+    '<div class="fileLine"><span class="doc">'+icon('Printer')+'</span><div><b>Blind recount sheet</b><small>'+(gaps?num(gaps)+' exceptions or all rows in this view.':'All rows in this view.')+' Print or save with quantities hidden.</small></div>'+btn('recount','Open','outline',visibleRows.length?'':'disabled')+'</div>'+
     '<div class="fileLine"><span class="doc">'+icon('FileCheck')+'</span><div><b>Shopify adjustments</b><small>'+(state.data.canExport?num(ready)+' eligible rows. Review and select each change.':'Review only. A complete All states export is required.')+'</small></div>'+btn('adjustments','Review','primary',ready && state.data.canExport?'':'disabled')+'</div>'+
     '<p class="fine">Reports and individual recounts are free. Adjustment exports for a real store and shared staff use require a one-time license. All demo exports are free.</p><div class="actions">'+btn('license','Team license · $39','textlink')+btn('close','Back to table')+'</div>',true);
   event(state.isDemo?'sample_export_open':'export_open');
@@ -1068,13 +1170,27 @@ const guardCell = val=>{
   return '"'+(/^[\s\u200B-\u200F]*[=+\-@＝＋－＠]|^[\t\r\n]/u.test(s)?"'":'')+s.replaceAll('"','""')+'"';
 };
 function exceptions(){
-  return visibleRows.filter(needsReview).sort((a,b)=>a.location.localeCompare(b.location)||a.sku.localeCompare(b.sku));
+  const rows=$('recountScope')?.value==='exceptions'?visibleRows.filter(needsReview):visibleRows.slice();
+  return rows.sort((a,b)=>a.location.localeCompare(b.location)||a.sku.localeCompare(b.sku));
 }
 function recount(){
-  const data=exceptions();
-  openDialog('Blind recount','<p>'+num(data.length)+' rows grouped by location. Leave the count blank until checked. Fill in actual units, including a confirmed zero. Resolve duplicates and unknown identifiers before comparing again.</p>'+
+  const gaps=visibleRows.filter(needsReview).length;
+  if(!visibleRows.length)return;
+  const scope='<label for="recountScope">Rows to recount</label><select id="recountScope" class="recountScope">'+
+    (gaps&&gaps!==visibleRows.length?'<option value="exceptions">Exceptions only · '+num(gaps)+'</option>':'')+
+    '<option value="all">All filtered rows · '+num(visibleRows.length)+'</option></select>';
+  const offsetRowOutsideView=visibleRows.some(x=>state.offsetRows.has(x.id))&&$('location').value;
+  openDialog('Blind recount',scope+'<p id="scopeText" aria-live="polite"></p>'+
+    (offsetRowOutsideView?'<p class="notice">This view covers a single location. Clear the location filter to include the other side of the difference.</p>':'')+
+    '<p>Leave quantities blank until checked. Only enter zero after confirming none are present. Resolve duplicate or unknown items before comparing again.</p>'+
     '<p class="fine">Use this as a worksheet. Merge confirmed counts into the original count file. Do not import a recount sheet into Shopify. In spreadsheet apps set the SKU column to text.</p>'+
     '<div class="actions">'+btn('recountCsv','Save blank CSV','primary')+btn('print','Print sheet')+btn('export','Back','textlink')+'</div>'+errBox);
+  function describe(){
+    const data=exceptions(), places=[...new Set(data.map(x=>x.location))].filter(Boolean);
+    $('scopeText').textContent=num(data.length)+(data.length===1?' row':' rows')+' grouped by location'+(places.length&&places.length<=3?' · '+places.join(', '):'')+'. Quantities hidden.';
+    $('error').textContent='';
+  }
+  $('recountScope').onchange=describe;describe();
 }
 function printSheet(){
   const data=exceptions();
@@ -1118,7 +1234,7 @@ function updateCheckButton(){
 function drawChecks(){
   const eligible=visibleRows.filter(r=>r.status==='adjust');
   const start=(adjustmentPage-1)*20;
-  $('reviewList').innerHTML=eligible.slice(start,start+20).map(r=>'<label class="choice"><input type="checkbox" data-check="'+esc(r.id)+'" '+(checked.has(r.id)?'checked':'')+'><span><b>'+esc(r.sku)+'</b> · '+esc(r.location)+' · '+num(r.opening)+' to '+num(r.counted)+' ('+delta(r.diff)+')<br><small>'+esc(r.title)+' · Count row '+esc(r.sourceRows.count.join(', '))+'</small></span></label>').join('');
+  $('reviewList').innerHTML=eligible.slice(start,start+20).map(r=>'<label class="choice"><input type="checkbox" data-check="'+esc(r.id)+'" '+(checked.has(r.id)?'checked':'')+'><span><b>'+esc(r.sku)+'</b> · '+esc(r.location)+' · '+num(r.opening)+' to '+num(r.counted)+' ('+delta(r.diff)+')<br><small>'+esc(r.title)+' · Count row '+esc(r.sourceRows.count.join(', '))+'</small>'+(state.offsetRows.has(r.id)?'<span class="peerHint">Offset at another location. Verify the other counts and transfers.</span>':'')+'</span></label>').join('');
   $('reviewList').scrollTop=0;
   $('reviewNav').innerHTML='<span>'+num(checked.size)+' of '+num(eligible.length)+' selected</span>'+(eligible.length>20?'<div>'+btn('checkPrev','Prev','',start?'':'disabled')+btn('checkNext','Next','',start+20<eligible.length?'':'disabled')+'</div>':'');
   $('reviewList').onchange=e=>{
@@ -1236,6 +1352,7 @@ document.addEventListener('click',e=>{
       case 'export':exportDialog();break;
       case 'report':save(state.isDemo?'sample-review.csv':'countrelay-review.csv',engine.exportReport(visibleRows));if(!state.isDemo)event('report');break;
       case 'recount':recount();break;
+      case 'offsets':showOffsets();break;
       case 'recountCsv':save('countrelay-recount.csv','\uFEFFSKU,Location,Product,Counted\r\n'+exceptions().map(r=>[r.sku,r.location,r.title,''].map(guardCell).join(',')).join('\r\n')+'\r\n');if(!state.isDemo)event('recount');break;
       case 'print':printSheet();break;
       case 'adjustments':adjustments();break;
@@ -1248,7 +1365,7 @@ document.addEventListener('click',e=>{
 function entry(){
   if(location.hash==='#license')license();
   if(location.hash==='#feedback')contact('feedback');
-  if(location.hash==='#sample')focusSku('KEY-06');
+  if(location.hash==='#sample'&&state.isDemo)showOffsets();
   if(location.hash==='#guide')guide();
 }
 sample();entry();window.addEventListener('hashchange',entry);
