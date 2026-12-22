@@ -6,11 +6,13 @@
 
 [Download the single HTML file](https://github.com/QinGeneral/countrelay/releases/latest/download/CountRelay.html) · [Download the complete kit](https://github.com/QinGeneral/countrelay/releases/latest/download/CountRelay-kit.zip) · [See the example files](sample/)
 
-> **Use v1.1.3 or later.** Check the version in the footer. A saved adjustment file can look identical to a new physical count. Start with fresh shelf counts and never reuse proposed changes as counts. Earlier versions could also accept pasted report rows or miss conflicting product details. The separate invoice page is for requests and feedback only.
+> **Use v1.1.4 or later.** Check the version in the footer. A saved adjustment file can look identical to a new physical count. Start with fresh shelf counts and never reuse proposed changes as counts. Earlier versions could also accept pasted report rows or miss conflicting product details. The separate invoice page is for requests and feedback only.
 
 **Check the actual product.** A bowl wearing a valid mug label will scan as a mug. Verify the item, variant and unit against an independent catalog before counting. Product names never substitute for SKU or location. When supplied, conflicting nonblank names in recognized fields such as Title and Product hold the row for review. Check the source lines, including any translation or rename. Missing names and matching labels cannot establish what is on the shelf.
 
 Use absolute counts. For example, if stock rose from 9 to 10, enter 10. Sheets with recognized report fields such as Difference, Diferencia or Diferença must be replaced with a clean physical count. Confirm the source of manually mapped custom quantity columns. The tool cannot recognize every heading or infer what a renamed number means.
+
+**One quantity per row.** If two recognized quantity fields disagree, the affected row stays out of the update even when you pick a column manually. An unfamiliar numeric field can also cause a hold. For example, a column for carton size can look like a second count. Keep your originals. Verify the source, export a copy with SKU, Location, the verified product name if available, and one fresh Counted column. Set aside unresolved rows. Never delete conflicting evidence just to enable an export.
 
 ## Eleven units in both reports. Two shelves still need attention.
 
