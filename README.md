@@ -6,7 +6,7 @@
 
 [Download the single HTML file](https://github.com/QinGeneral/countrelay/releases/latest/download/CountRelay.html) · [Download the complete kit](https://github.com/QinGeneral/countrelay/releases/latest/download/CountRelay-kit.zip) · [See the example files](sample/)
 
-> Use **v1.1.0 or later** for the two-location check. Check the version in the footer. Version 1.0.0 could miss a conflict between a count sheet and the opening export. If you used it, recheck the original files in the current version before making changes. The separate invoice page is for requests and feedback only.
+> **Use v1.1.1 or later.** Check the version in the footer. Earlier versions could accept rows pasted from an old report, and 1.0.0 could miss conflicting product details. Recheck your original counts in the current version before making changes. The separate invoice page is for requests and feedback only.
 
 ## Eleven units in both reports. Two shelves still need attention.
 
@@ -30,7 +30,7 @@ In the [online example](https://countrelay.deed.page/#sample), choose **Recount 
 ## Review your own stocktake
 
 1. Save a fresh **All states** inventory CSV from Shopify before the count. Keep the unedited original.
-2. Record absolute counts using [this blank template](sample/physical-count.csv). Keep SKUs as text, enter one row per SKU and location and leave uncounted items blank. Use 0 only after someone verifies there are no units.
+2. Record absolute counts using [this blank template](sample/physical-count.csv). Keep SKUs as text, enter one row per SKU and location and leave uncounted items blank. Use 0 only after someone verifies there are no units. If 10 were expected and you counted 12, enter **12**. Never paste a difference of 2 into a count. Once copied without its original headings, it looks like a genuine count of two.
 3. Choose **Use my files**. Select the original export and the physical count. If orders or receipts continued during counting, add a fresh export taken afterwards.
 4. Open **Needs review**. Export a review CSV or print a blind recount sheet. Select a row to see the source lines. No store is connected, and the tool cannot change a store.
 
