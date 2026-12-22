@@ -1,6 +1,6 @@
 # CountRelay · Shopify 多仓盘点复核
 
-[下载单文件离线版](https://github.com/QinGeneral/countrelay/releases/latest/download/CountRelay.html) · [下载含空白模板及样例的工具包](https://github.com/QinGeneral/countrelay/releases/latest/download/CountRelay-kit.zip) · [English](README.md)
+[在线试用两个仓库的样例](https://countrelay.deed.page/#sample) · [下载单文件离线版](https://github.com/QinGeneral/countrelay/releases/latest/download/CountRelay.html) · [下载含空白模板及样例的工具包](https://github.com/QinGeneral/countrelay/releases/latest/download/CountRelay-kit.zip) · [English](README.md)
 
 假设一个商品账面 11 件，实盘也是 11 件。单看总数，两个仓库的差异很容易被漏掉。
 
@@ -10,7 +10,9 @@
 | 仓库 | 3 | 5 | +2 |
 | 合计 | 11 | 11 | 0 |
 
-用桌面浏览器打开下载的 HTML。工具界面为英文，启动时自带上述样例。点 **Check locations** 就会看到两个地点的差额。点击任一行可查原始表格里的行号。差额相抵只能提示要核对，不能证明物品发生了调拨。
+在线样例已经选中了这两行，点击 **Recount this view** 可生成隐藏账面数的复点表。离线使用时，用桌面浏览器打开下载的 HTML，先点 **Check locations**。界面为英文，点击任一行可查原表行号。差额相抵只能提示要核对，不能证明物品发生了调拨。
+
+请从页脚确认工具版本。跨仓抵消检查需要 **v1.1.0 或更新版本**。v1.0.0 可能漏掉盘点表与期初表之间的商品信息冲突。用过旧版时请用新版重新核对原始文件。单独打开的账单申请页仅用于申请和反馈。
 
 ![两仓相抵与盲盘表示例](docs/walkthrough.webp)
 

@@ -1,12 +1,12 @@
 # CountRelay
 
-[中文操作指南](README.zh-CN.md) · [Watch the 24-second walkthrough](https://github.com/QinGeneral/countrelay/releases/latest/download/CountRelay-demo.mp4)
+[Try the two-location example](https://countrelay.deed.page/#sample) · [Watch 24 seconds](https://github.com/QinGeneral/countrelay/releases/latest/download/CountRelay-demo.mp4) · [中文操作指南](https://countrelay.deed.page/zh.html)
 
 **Offline Shopify inventory reconciliation by SKU and location.** Start with a Shopify inventory export and a physical count. A second export can flag quantities that changed while people were counting.
 
 [Download the single HTML file](https://github.com/QinGeneral/countrelay/releases/latest/download/CountRelay.html) · [Download the complete kit](https://github.com/QinGeneral/countrelay/releases/latest/download/CountRelay-kit.zip) · [See the example files](sample/)
 
-> Use version 1.0.1 or later. Check the version in the footer. Earlier copies could miss a conflict between a count sheet and the opening export. If you have a previous copy, replace it and recheck the original files before making changes.
+> Use **v1.1.0 or later** for the two-location check. Check the version in the footer. Version 1.0.0 could miss a conflict between a count sheet and the opening export. If you used it, recheck the original files in the current version before making changes. The separate invoice page is for requests and feedback only.
 
 ## Eleven units in both reports. Two shelves still need attention.
 
@@ -16,7 +16,7 @@
 | KEY-06 | Warehouse | 3 | 5 | +2 |
 | **Total** | | **11** | **11** | **0** |
 
-Open the downloaded `CountRelay.html` in a desktop browser. The sample is already loaded. Choose **Check locations**, then **Recount this view**. The worksheet includes both locations and hides the expected quantities. A transfer, a misplaced box or a simple counting mistake could explain the discrepancy. Recount both locations before changing the records.
+In the [online example](https://countrelay.deed.page/#sample), choose **Recount this view**. In the downloaded `CountRelay.html`, choose **Check locations** first. The worksheet includes both locations and hides the expected quantities. A transfer, a misplaced box or a counting mistake could explain the discrepancy. Recount both locations before changing the records.
 
 ![CountRelay showing a hidden stock discrepancy and a blind recount for both locations](docs/walkthrough.webp)
 
@@ -38,7 +38,7 @@ CSV and TSV files must be UTF-8. Each file supports up to 15 MB, 50,000 data row
 
 ### Field notes
 
-- [Run the ten-row exercise and check your answers](docs/stocktake.md)
+- [Run the ten-row exercise and check your answers](https://countrelay.deed.page/stocktake.html) · [Offline instructions](docs/stocktake.md)
 - [Why Shopify on hand can be higher than available](docs/on-hand.md)
 - [A Shopify inventory import finished but quantities look unchanged](docs/import-checklist.md)
 
