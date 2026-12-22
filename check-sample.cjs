@@ -24,3 +24,12 @@ assert.equal(items('MUG-07')[0].counted,0);
 assert.throws(()=>exportUpdates(review,[items('SOC-04')[0].id]));
 assert.throws(()=>reconcile(files[0],exportReport(rows),files[2]),/review report/);
 console.log('Example verified. 10 rows, 8 counted, 2 missed, 1 moved, 3 differences ready for review.');
+const challenge = reconcile(...['opening','count','latest'].map(name=>read('balanced/sample/'+name+'.csv')));
+assert.equal(challenge.rows.length,4);
+assert.deepEqual(Array.from(challenge.rows,x=>x.diff),[-2,2,2,-2]);
+assert.deepEqual(Array.from(challenge.offsets,x=>[x.sku,x.opening,x.counted]),[['BLUE-1',10,10],['BLUE-2',14,14]]);
+for(const [loc,expected] of [['East',11],['West',13]]){
+  const found=challenge.rows.filter(x=>x.location===loc);
+  for(const k of ['opening','counted','latest'])assert.equal(found.reduce((sum,r)=>sum+r[k],0),expected);
+}
+console.log('Four-row check passed. 24 units, both SKU and location totals match, four discrepancies.');

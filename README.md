@@ -6,7 +6,7 @@
 
 [Download the single HTML file](https://github.com/QinGeneral/countrelay/releases/latest/download/CountRelay.html) · [Download the complete kit](https://github.com/QinGeneral/countrelay/releases/latest/download/CountRelay-kit.zip) · [See the example files](sample/)
 
-> **Use v1.1.1 or later.** Check the version in the footer. Earlier versions could accept rows pasted from an old report, and 1.0.0 could miss conflicting product details. Recheck your original counts in the current version before making changes. The separate invoice page is for requests and feedback only.
+> **Use v1.1.2 or later.** Check the version in the footer. A saved adjustment file can look identical to a new physical count. Start with fresh shelf counts and never reuse proposed changes as counts. Earlier versions could also accept pasted report rows or miss conflicting product details. The separate invoice page is for requests and feedback only.
 
 ## Eleven units in both reports. Two shelves still need attention.
 
@@ -27,11 +27,15 @@ In the [online example](https://countrelay.deed.page/#sample), choose **Recount 
 
 </details>
 
+## Can every total match while every row is wrong?
+
+Two products, two locations and 24 units. [Try the five-total check](balanced/stocktake-test.md) or [open the four-row example](https://countrelay.deed.page/four-rows.html#sample). The practice files are included in the kit.
+
 ## Review your own stocktake
 
 1. Save a fresh **All states** inventory CSV from Shopify before the count. Keep the unedited original.
 2. Record absolute counts using [this blank template](sample/physical-count.csv). Keep SKUs as text, enter one row per SKU and location and leave uncounted items blank. Use 0 only after someone verifies there are no units. If 10 were expected and you counted 12, enter **12**. Never paste a difference of 2 into a count. Once copied without its original headings, it looks like a genuine count of two.
-3. Choose **Use my files**. Select the original export and the physical count. If orders or receipts continued during counting, add a fresh export taken afterwards.
+3. Choose **Use my files**. Select the original export and the physical count. If you filled in **On hand (new)** yourself, confirm that the numbers came from this count. If you're unsure, get the original count sheet first. If orders or receipts continued during counting, add a fresh export taken afterwards.
 4. Open **Needs review**. Export a review CSV or print a blind recount sheet. Select a row to see the source lines. No store is connected, and the tool cannot change a store.
 
 CSV and TSV files must be UTF-8. Each file supports up to 15 MB, 50,000 data rows and 128 columns. The tool works without network access when opened from a local file. Optional help and license links open external pages only when selected.

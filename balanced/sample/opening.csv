@@ -1,0 +1,5 @@
+Handle,Title,Option1 Name,Option1 Value,SKU,Location,On hand (current),On hand (new)
+blue-mug,Blue mug,Title,Default Title,BLUE-1,East,9,
+blue-mug,Blue mug,Title,Default Title,BLUE-1,West,1,
+blue-bowl,Blue bowl,Title,Default Title,BLUE-2,East,2,
+blue-bowl,Blue bowl,Title,Default Title,BLUE-2,West,12,
