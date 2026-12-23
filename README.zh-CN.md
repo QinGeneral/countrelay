@@ -2,6 +2,10 @@
 
 [在线试用两个仓库的样例](https://countrelay.deed.page/#sample) · [下载单文件离线版](https://github.com/QinGeneral/countrelay/releases/latest/download/CountRelay.html) · [下载含空白模板及样例的工具包](https://github.com/QinGeneral/countrelay/releases/latest/download/CountRelay-kit.zip) · [English](README.md)
 
+**五个合计都对，四处货架却各差两件。** [在线核对这四行](https://countrelay.deed.page/four-rows.html#sample) · [30 秒中文演示](https://github.com/QinGeneral/countrelay/releases/download/review-1.0.0/CountRelay-24-zh.mp4) · [English video](https://github.com/QinGeneral/countrelay/releases/download/review-1.0.0/CountRelay-24-en.mp4)
+
+[本地命令行工具](https://github.com/QinGeneral/countrelay/releases/download/review-1.0.0/CountRelay-review-1.0.0.zip)可供脚本和智能体调用。解压后在目录内用 Node.js 20 或更新版本运行 `node agent-review/review.cjs --sample`，会输出一行含差额和来源行号的 JSON。工具不连接店铺，也不生成调整文件。匹配仅覆盖所给记录，请另行核对仓库范围和实盘来源。[输入与输出说明](https://github.com/QinGeneral/countrelay/blob/review-1.0.0/agent-review/README.md)
+
 假设一个商品账面 11 件，实盘也是 11 件。单看总数，两个仓库的差异很容易被漏掉。
 
 | KEY-06 | 账面 | 实盘 | 差额 |

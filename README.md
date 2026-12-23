@@ -2,6 +2,10 @@
 
 [Try the two-location example](https://countrelay.deed.page/#sample) · [Watch 24 seconds](https://github.com/QinGeneral/countrelay/releases/latest/download/CountRelay-demo.mp4) · [中文操作指南](https://countrelay.deed.page/zh.html)
 
+**Five totals agree. All four shelves are off.** [Try the four-row example](https://countrelay.deed.page/four-rows.html#sample) · [Watch the 30-second walkthrough](https://github.com/QinGeneral/countrelay/releases/download/review-1.0.0/CountRelay-24-en.mp4) · [中文视频](https://github.com/QinGeneral/countrelay/releases/download/review-1.0.0/CountRelay-24-zh.mp4)
+
+For local scripts and agents, the [Node.js review tool](https://github.com/QinGeneral/countrelay/releases/download/review-1.0.0/CountRelay-review-1.0.0.zip) returns one JSON line with signed differences and source row numbers. It cannot write to your store or create an import file. A match only covers the rows supplied. [Input and output guide](https://github.com/QinGeneral/countrelay/blob/review-1.0.0/agent-review/README.md)
+
 **Offline Shopify inventory reconciliation by SKU and location.** Start with a Shopify inventory export and a physical count. A second export can flag quantities that changed while people were counting.
 
 [Download the single HTML file](https://github.com/QinGeneral/countrelay/releases/latest/download/CountRelay.html) · [Download the complete kit](https://github.com/QinGeneral/countrelay/releases/latest/download/CountRelay-kit.zip) · [See the example files](sample/)
