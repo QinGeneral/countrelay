@@ -220,6 +220,40 @@
     'Código de barras', 'Codigo de barras', 'Código de empleado', 'ID do funcionário'
   ].map(name));
 
+  // A barcode can look exactly like a plausible count. Normalize only column
+  // headings. Never infer purpose from a value's magnitude or number of digits.
+  const codeName=h=>h.normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+  const barcodeNames=new Set([
+    'Barcode','Barcodes','Barcode number','Barcode value','Barcode (ISBN, UPC, GTIN, etc.)',
+    'EAN','EAN-8','EAN-13','EAN-14','UPC','UPC-A','UPC-E','UPC-12','UPC/EAN','EAN/UPC',
+    'GTIN','GTIN-8','GTIN-12','GTIN-13','GTIN-14','ISBN','ISBN-10','ISBN-13',
+    'JAN-8','JAN-13','JAN code','JANコード','バーコード','商品バーコード','条码','條碼','条形码','條形碼',
+    'Strichcode','Code-barres','Code à barres','Código de barras','Código barras','Codice a barre',
+    'Cód. de barras','Código de barra','Cód. barras','Cód. barra','Código barra',
+    '바코드','상품 바코드','Штрих-код','Streepjescode','Barkod','Kod kreskowy',
+    'EANコード','UPCコード','GTINコード','バーコード番号','JANコード（13桁）','JANコード（8桁）',
+    'UPC Code','EAN Code','GTIN Code','ISBN Code','GTIN number','UPC number','EAN number',
+    '条码编号','條碼編號','国際標準書号','图书条形码','國際條碼','国际条码','条形码编号'
+  ].map(codeName));
+  function barcodeHeading(h) {
+    // Restrict the metadata exemption to unambiguous headings. A mixed label
+    // such as "Barcode or counted units" must still trigger a conflicting
+    // numeric column check, even though it cannot be selected as a quantity.
+    const key=codeName(h).replace(/(?:optional|opcional|facultatif|可选|可選|选填|選填|任意|非必填)$/u,'');
+    const core=key.replace(/^(?:shopifyvariant|shopify|variant|product|item|sku|商品变体|商品變體|商品|产品|產品|变体|變體)/u,'');
+    return barcodeNames.has(key) || barcodeNames.has(core) ||
+      (core.startsWith('barcode') && barcodeNames.has(core.slice('barcode'.length)));
+  }
+  function identifierHeading(h) {
+    if (barcodeHeading(h)) return true;
+    const text=h.normalize('NFKD').toLowerCase().replace(/[\p{M}\p{Cf}]+/gu,'');
+    return /bar[\s_-]*code|[条條]形?[码碼]|strichcode|codigo\s*de\s*barras|code[\s-]*a?[\s-]*barres?/u.test(text) ||
+      text.includes(codeName('バーコード')) || text.includes(codeName('바코드')) || /(?:jan|ean|upc|gtin)コート/u.test(text) ||
+      /(?:^|[^\p{L}])(?:upc|ean|gtin|isbn)(?:$|[^\p{L}])/u.test(text) ||
+      /^(?:shopify)?(?:inventoryitem|productvariant|variant|product|inventory|item|staff|employee|warehouse|location|shopify|store|bin|counter)id(?:optional)?$/u.test(codeName(h));
+  }
+  const countMetadata=h=>metadata.has(name(h)) || barcodeHeading(h);
+
   // A partial copy of a review can contain a stale "Counted" number or a
   // positive difference that looks like a valid absolute count. Check the
   // whole input before applying any caller-selected or saved mapping.
@@ -281,7 +315,7 @@
   function isCountColumn(header) {
     const key = name(header);
     const role = reportKey(header);
-    return !reportHeading(header) && !statusFields.has(role) && !reasonFields.has(role) &&
+    return !identifierHeading(header) && !reportHeading(header) && !statusFields.has(role) && !reasonFields.has(role) &&
       !productFields.has(productHeading(header)) && !reservedCountColumns.has(key) && !key.includes('(noteditable)') &&
       !/^option[123](name|value)$/.test(key) && !key.startsWith('variantpacked');
   }
@@ -316,6 +350,7 @@
     }
     const evidence = {
       products: productColumns(file),
+      barcodes: file.headers.flatMap((h,i)=>barcodeHeading(h)?[i]:[]),
       otherSku: file.headers.flatMap((h,i)=>i!==cols.sku&&knownSku.has(name(h))?[i]:[]),
       otherLocation: file.headers.flatMap((h,i)=>i!==cols.location&&knownLocation.has(name(h))?[i]:[]),
       // Validate all recognized quantities on the row, including columns the
@@ -326,7 +361,7 @@
       // Exclude mapped identifiers and known metadata, then check the actual
       // row. Empty cells and nonnumeric notes do not supply a competing value.
       uncertain: file.headers.flatMap((h,i)=>!Object.values(cols).includes(i) &&
-        !representsQuantity(h) && isCountColumn(h) ? [i] : []),
+        !representsQuantity(h) && (isCountColumn(h) || (identifierHeading(h) && !countMetadata(h) && !reservedCountColumns.has(name(h)))) ? [i] : []),
       handle: file.column(['Handle', 'Product Handle']),
       values: [1,2,3].map(n=>file.column(['Option'+n+' Value'])),
       names: [1,2,3].map(n=>file.column(['Option'+n+' Name'])),
@@ -337,7 +372,7 @@
     if (!isCountColumn(file.headers[cols.qty])) {
       fail('Use a physical count column such as Counted or On hand (new). Inventory balances and product details cannot be used as counts.');
     }
-    if (cols.location < 0 && file.headers.some((h, i) => i !== cols.sku && i !== cols.qty && !metadata.has(name(h)))) {
+    if (cols.location < 0 && file.headers.some((h, i) => i !== cols.sku && i !== cols.qty && !countMetadata(h))) {
       fail('Count sheet has an unknown column that could contain a location. Map the location column, add Location, or remove unused columns.');
     }
     return {file, cols, evidence};
@@ -479,6 +514,9 @@
     if (group.excelAlias) {
       return ['collision', 'A spreadsheet may have replaced SKU digits after digit 15 with zeros. Recheck both items against the original text identifiers.'];
     }
+    if (group.barcodeConflict) {
+      return ['collision', 'The same barcode appears under different SKUs in this count. Verify the labels and recount the affected items.'];
+    }
     if (group.variant) {
       return ['collision', 'The same Shopify variant appears under multiple SKUs. Check the source locations and resolve the duplicate identity.'];
     }
@@ -551,6 +589,19 @@
     }
     const compatible = opening.modern && opening.identity && (!latest || (latest.modern && latest.identity));
     const aliasIndex = new Map();
+    // Only exact, nonblank values in explicit barcode columns can conflict.
+    // A repeated code for one SKU across locations is normal. Never use a
+    // barcode to assign a quantity, infer a SKU or fall back to another row.
+    const scannedCodes = new Map();
+    for (const cells of count.file.rows) {
+      for (const i of count.evidence.barcodes) {
+        const code=cells[i].trim();
+        if (!code) continue;
+        const sku=cells[count.cols.sku];
+        if (!scannedCodes.has(code)) scannedCodes.set(code,sku);
+        else if (scannedCodes.get(code)!==sku) scannedCodes.set(code,null);
+      }
+    }
     const groups = new Map();
     const locations = new Map();
     let extraLatest = 0;
@@ -597,6 +648,9 @@
         }
         group.sourceRows[key].push(file.numbers[index]);
         if (isCount) {
+          if (source.evidence.barcodes.some(i=>scannedCodes.get(cells[i].trim())===null)) {
+            group.barcodeConflict=true;
+          }
           const raw = cells[cols.qty];
           const value = amount(raw, true);
           group.physical = {value, titles: source.evidence.products.map(i=>cells[i]),

@@ -304,7 +304,7 @@ body:has(dialog[open]){overflow:hidden}
   <p>Download the complete tool for a stockroom without Wi-Fi. Review differences for free. A $39 one-time team license covers shared use and adjustment exports for one business.</p>
   <div class="actions"><button class="outline" data-act="offline"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>Download offline tool</button><button class="textlink" data-act="license">License details</button></div></div>
  </section>
- <footer><div>CountRelay v1.1.4 · Independent tool for Shopify merchants</div><div><button data-act="privacy">Privacy</button><button data-act="guide">File formats</button><button data-act="feedback">Contact</button></div></footer>
+ <footer><div>CountRelay v1.1.5 · Independent tool for Shopify merchants</div><div><button data-act="privacy">Privacy</button><button data-act="guide">File formats</button><button data-act="feedback">Contact</button></div></footer>
 </main>
 <dialog id="modal" aria-labelledby="dialogHeading"><div class="dialogTop"><h2 id="dialogHeading"></h2><button class="icon" data-act="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div><div class="dialogBody" id="dialogBody"></div></dialog>
 <div id="toast" role="status" aria-live="polite" hidden></div>
@@ -530,6 +530,40 @@ body:has(dialog[open]){overflow:hidden}
     'Código de barras', 'Codigo de barras', 'Código de empleado', 'ID do funcionário'
   ].map(name));
 
+  // A barcode can look exactly like a plausible count. Normalize only column
+  // headings. Never infer purpose from a value's magnitude or number of digits.
+  const codeName=h=>h.normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+  const barcodeNames=new Set([
+    'Barcode','Barcodes','Barcode number','Barcode value','Barcode (ISBN, UPC, GTIN, etc.)',
+    'EAN','EAN-8','EAN-13','EAN-14','UPC','UPC-A','UPC-E','UPC-12','UPC/EAN','EAN/UPC',
+    'GTIN','GTIN-8','GTIN-12','GTIN-13','GTIN-14','ISBN','ISBN-10','ISBN-13',
+    'JAN-8','JAN-13','JAN code','JANコード','バーコード','商品バーコード','条码','條碼','条形码','條形碼',
+    'Strichcode','Code-barres','Code à barres','Código de barras','Código barras','Codice a barre',
+    'Cód. de barras','Código de barra','Cód. barras','Cód. barra','Código barra',
+    '바코드','상품 바코드','Штрих-код','Streepjescode','Barkod','Kod kreskowy',
+    'EANコード','UPCコード','GTINコード','バーコード番号','JANコード（13桁）','JANコード（8桁）',
+    'UPC Code','EAN Code','GTIN Code','ISBN Code','GTIN number','UPC number','EAN number',
+    '条码编号','條碼編號','国際標準書号','图书条形码','國際條碼','国际条码','条形码编号'
+  ].map(codeName));
+  function barcodeHeading(h) {
+    // Restrict the metadata exemption to unambiguous headings. A mixed label
+    // such as "Barcode or counted units" must still trigger a conflicting
+    // numeric column check, even though it cannot be selected as a quantity.
+    const key=codeName(h).replace(/(?:optional|opcional|facultatif|可选|可選|选填|選填|任意|非必填)$/u,'');
+    const core=key.replace(/^(?:shopifyvariant|shopify|variant|product|item|sku|商品变体|商品變體|商品|产品|產品|变体|變體)/u,'');
+    return barcodeNames.has(key) || barcodeNames.has(core) ||
+      (core.startsWith('barcode') && barcodeNames.has(core.slice('barcode'.length)));
+  }
+  function identifierHeading(h) {
+    if (barcodeHeading(h)) return true;
+    const text=h.normalize('NFKD').toLowerCase().replace(/[\p{M}\p{Cf}]+/gu,'');
+    return /bar[\s_-]*code|[条條]形?[码碼]|strichcode|codigo\s*de\s*barras|code[\s-]*a?[\s-]*barres?/u.test(text) ||
+      text.includes(codeName('バーコード')) || text.includes(codeName('바코드')) || /(?:jan|ean|upc|gtin)コート/u.test(text) ||
+      /(?:^|[^\p{L}])(?:upc|ean|gtin|isbn)(?:$|[^\p{L}])/u.test(text) ||
+      /^(?:shopify)?(?:inventoryitem|productvariant|variant|product|inventory|item|staff|employee|warehouse|location|shopify|store|bin|counter)id(?:optional)?$/u.test(codeName(h));
+  }
+  const countMetadata=h=>metadata.has(name(h)) || barcodeHeading(h);
+
   // A partial copy of a review can contain a stale "Counted" number or a
   // positive difference that looks like a valid absolute count. Check the
   // whole input before applying any caller-selected or saved mapping.
@@ -591,7 +625,7 @@ body:has(dialog[open]){overflow:hidden}
   function isCountColumn(header) {
     const key = name(header);
     const role = reportKey(header);
-    return !reportHeading(header) && !statusFields.has(role) && !reasonFields.has(role) &&
+    return !identifierHeading(header) && !reportHeading(header) && !statusFields.has(role) && !reasonFields.has(role) &&
       !productFields.has(productHeading(header)) && !reservedCountColumns.has(key) && !key.includes('(noteditable)') &&
       !/^option[123](name|value)$/.test(key) && !key.startsWith('variantpacked');
   }
@@ -626,6 +660,7 @@ body:has(dialog[open]){overflow:hidden}
     }
     const evidence = {
       products: productColumns(file),
+      barcodes: file.headers.flatMap((h,i)=>barcodeHeading(h)?[i]:[]),
       otherSku: file.headers.flatMap((h,i)=>i!==cols.sku&&knownSku.has(name(h))?[i]:[]),
       otherLocation: file.headers.flatMap((h,i)=>i!==cols.location&&knownLocation.has(name(h))?[i]:[]),
       // Validate all recognized quantities on the row, including columns the
@@ -636,7 +671,7 @@ body:has(dialog[open]){overflow:hidden}
       // Exclude mapped identifiers and known metadata, then check the actual
       // row. Empty cells and nonnumeric notes do not supply a competing value.
       uncertain: file.headers.flatMap((h,i)=>!Object.values(cols).includes(i) &&
-        !representsQuantity(h) && isCountColumn(h) ? [i] : []),
+        !representsQuantity(h) && (isCountColumn(h) || (identifierHeading(h) && !countMetadata(h) && !reservedCountColumns.has(name(h)))) ? [i] : []),
       handle: file.column(['Handle', 'Product Handle']),
       values: [1,2,3].map(n=>file.column(['Option'+n+' Value'])),
       names: [1,2,3].map(n=>file.column(['Option'+n+' Name'])),
@@ -647,7 +682,7 @@ body:has(dialog[open]){overflow:hidden}
     if (!isCountColumn(file.headers[cols.qty])) {
       fail('Use a physical count column such as Counted or On hand (new). Inventory balances and product details cannot be used as counts.');
     }
-    if (cols.location < 0 && file.headers.some((h, i) => i !== cols.sku && i !== cols.qty && !metadata.has(name(h)))) {
+    if (cols.location < 0 && file.headers.some((h, i) => i !== cols.sku && i !== cols.qty && !countMetadata(h))) {
       fail('Count sheet has an unknown column that could contain a location. Map the location column, add Location, or remove unused columns.');
     }
     return {file, cols, evidence};
@@ -789,6 +824,9 @@ body:has(dialog[open]){overflow:hidden}
     if (group.excelAlias) {
       return ['collision', 'A spreadsheet may have replaced SKU digits after digit 15 with zeros. Recheck both items against the original text identifiers.'];
     }
+    if (group.barcodeConflict) {
+      return ['collision', 'The same barcode appears under different SKUs in this count. Verify the labels and recount the affected items.'];
+    }
     if (group.variant) {
       return ['collision', 'The same Shopify variant appears under multiple SKUs. Check the source locations and resolve the duplicate identity.'];
     }
@@ -861,6 +899,19 @@ body:has(dialog[open]){overflow:hidden}
     }
     const compatible = opening.modern && opening.identity && (!latest || (latest.modern && latest.identity));
     const aliasIndex = new Map();
+    // Only exact, nonblank values in explicit barcode columns can conflict.
+    // A repeated code for one SKU across locations is normal. Never use a
+    // barcode to assign a quantity, infer a SKU or fall back to another row.
+    const scannedCodes = new Map();
+    for (const cells of count.file.rows) {
+      for (const i of count.evidence.barcodes) {
+        const code=cells[i].trim();
+        if (!code) continue;
+        const sku=cells[count.cols.sku];
+        if (!scannedCodes.has(code)) scannedCodes.set(code,sku);
+        else if (scannedCodes.get(code)!==sku) scannedCodes.set(code,null);
+      }
+    }
     const groups = new Map();
     const locations = new Map();
     let extraLatest = 0;
@@ -907,6 +958,9 @@ body:has(dialog[open]){overflow:hidden}
         }
         group.sourceRows[key].push(file.numbers[index]);
         if (isCount) {
+          if (source.evidence.barcodes.some(i=>scannedCodes.get(cells[i].trim())===null)) {
+            group.barcodeConflict=true;
+          }
           const raw = cells[cols.qty];
           const value = amount(raw, true);
           group.physical = {value, titles: source.evidence.products.map(i=>cells[i]),
@@ -1107,7 +1161,7 @@ body:has(dialog[open]){overflow:hidden}
 const engine = globalThis.CountRelayEngine;
 const icons = {"Layers2":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M13 13.74a2 2 0 0 1-2 0L2.5 8.87a1 1 0 0 1 0-1.74L11 2.26a2 2 0 0 1 2 0l8.5 4.87a1 1 0 0 1 0 1.74z\"/><path d=\"m20 14.285 1.5.845a1 1 0 0 1 0 1.74L13 21.74a2 2 0 0 1-2 0l-8.5-4.87a1 1 0 0 1 0-1.74l1.5-.845\"/></svg>","File":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/></svg>","KeyRound":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z\"/><circle cx=\"16.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/></svg>","Upload":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M12 3v12\"/><path d=\"m17 8-5-5-5 5\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/></svg>","Eye":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg>","RefreshCw":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"/><path d=\"M8 16H3v5\"/></svg>","RotateCcw":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/></svg>","Lock":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 10 0v4\"/></svg>","SquareCheck":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"m9 12 2 2 4-4\"/></svg>","TriangleAlert":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/></svg>","ArrowRightLeft":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"m16 3 4 4-4 4\"/><path d=\"M20 7H4\"/><path d=\"m8 21-4-4 4-4\"/><path d=\"M4 17h16\"/></svg>","SlidersHorizontal":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M10 5H3\"/><path d=\"M12 19H3\"/><path d=\"M14 3v4\"/><path d=\"M16 17v4\"/><path d=\"M21 12h-9\"/><path d=\"M21 19h-5\"/><path d=\"M21 5h-7\"/><path d=\"M8 10v4\"/><path d=\"M8 12H3\"/></svg>","Search":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/></svg>","ChevronDown":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"m6 9 6 6 6-6\"/></svg>","ChevronRight":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"m9 18 6-6-6-6\"/></svg>","ChevronLeft":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"m15 18-6-6 6-6\"/></svg>","Download":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M12 15V3\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><path d=\"m7 10 5 5 5-5\"/></svg>","X":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/></svg>","Check":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M20 6 9 17l-5-5\"/></svg>","CircleHelp":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3\"/><path d=\"M12 17h.01\"/></svg>","FileDown":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M12 18v-6\"/><path d=\"m9 15 3 3 3-3\"/></svg>","Printer":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2\"/><path d=\"M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6\"/><rect x=\"6\" y=\"14\" width=\"12\" height=\"8\" rx=\"1\"/></svg>","FileCheck":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"m9 15 2 2 4-4\"/></svg>","CircleCheck":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m9 12 2 2 4-4\"/></svg>","CircleAlert":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><line x1=\"12\" x2=\"12\" y1=\"8\" y2=\"12\"/><line x1=\"12\" x2=\"12.01\" y1=\"16\" y2=\"16\"/></svg>","FileSpreadsheet":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M8 13h2\"/><path d=\"M14 13h2\"/><path d=\"M8 17h2\"/><path d=\"M14 17h2\"/></svg>","ClipboardCheck":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\" ry=\"1\"/><path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\"/><path d=\"m9 14 2 2 4-4\"/></svg>","ListChecks":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M13 5h8\"/><path d=\"M13 12h8\"/><path d=\"M13 19h8\"/><path d=\"m3 17 2 2 4-4\"/><path d=\"m3 7 2 2 4-4\"/></svg>","Mail":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7\"/><rect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"2\"/></svg>","Globe":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20\"/><path d=\"M2 12h20\"/></svg>","ArrowUpRight":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M7 7h10v10\"/><path d=\"M7 17 17 7\"/></svg>","ListFilter":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M2 5h20\"/><path d=\"M6 12h12\"/><path d=\"M9 19h6\"/></svg>","Tags":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M13.172 2a2 2 0 0 1 1.414.586l6.71 6.71a2.4 2.4 0 0 1 0 3.408l-4.592 4.592a2.4 2.4 0 0 1-3.408 0l-6.71-6.71A2 2 0 0 1 6 9.172V3a1 1 0 0 1 1-1z\"/><path d=\"M2 7v6.172a2 2 0 0 0 .586 1.414l6.71 6.71a2.4 2.4 0 0 0 3.191.193\"/><circle cx=\"10.5\" cy=\"6.5\" r=\".5\" fill=\"currentColor\"/></svg>","Info":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 16v-4\"/><path d=\"M12 8h.01\"/></svg>","MessageSquare":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z\"/></svg>"};
 const fixtures = ["Handle,Title,Option1 Name,Option1 Value,SKU,Location,On hand (current),On hand (new)\ncanvas-tote,Canvas tote,Title,Default Title,BAG-01,Main store,24,\nribbed-beanie,Ribbed beanie,Title,Default Title,HAT-02,Warehouse,18,\ntravel-flask,Travel flask,Title,Default Title,BTL-03,Main store,10,\nwool-socks,Wool socks,Title,Default Title,SOC-04,Warehouse,32,\nlinen-cap,Linen cap,Title,Default Title,CAP-05,Main store,6,\nbrass-keyring,Brass keyring,Title,Default Title,KEY-06,Main store,8,\nbrass-keyring,Brass keyring,Title,Default Title,KEY-06,Warehouse,3,\ncamp-mug,Camp mug,Title,Default Title,MUG-07,Warehouse,0,\nfield-notes,Field notebook,Title,Default Title,PAD-08,Main store,7,\nwire-basket,Wire basket,Title,Default Title,BOX-09,Warehouse,21,\n","SKU,Location,Counted\nBAG-01,Main store,24\nBTL-03,Main store,12\nSOC-04,Warehouse,30\nCAP-05,Main store,6\nKEY-06,Main store,6\nKEY-06,Warehouse,5\nMUG-07,Warehouse,0\nBOX-09,Warehouse,21\n","Handle,Title,Option1 Name,Option1 Value,SKU,Location,On hand (current),On hand (new)\ncanvas-tote,Canvas tote,Title,Default Title,BAG-01,Main store,24,\nribbed-beanie,Ribbed beanie,Title,Default Title,HAT-02,Warehouse,18,\ntravel-flask,Travel flask,Title,Default Title,BTL-03,Main store,10,\nwool-socks,Wool socks,Title,Default Title,SOC-04,Warehouse,36,\nlinen-cap,Linen cap,Title,Default Title,CAP-05,Main store,6,\nbrass-keyring,Brass keyring,Title,Default Title,KEY-06,Main store,8,\nbrass-keyring,Brass keyring,Title,Default Title,KEY-06,Warehouse,3,\ncamp-mug,Camp mug,Title,Default Title,MUG-07,Warehouse,0,\nfield-notes,Field notebook,Title,Default Title,PAD-08,Main store,7,\nwire-basket,Wire basket,Title,Default Title,BOX-09,Warehouse,21,\n"];
-const SITE = 'https://countrelay.hanzhang.chatgpt.site', VERSION = '1.1.4', CHECKOUT = '';
+const SITE = 'https://countrelay.hanzhang.chatgpt.site', VERSION = '1.1.5', CHECKOUT = '';
 const online = /^https?:$/.test(location.protocol);
 const query = new URLSearchParams(location.search);
 const referrals = {listedbyagent:'listedbyagent', 'botpages.net':'botpages',techtools:'techtools',ignlab:'ignlab',reddit:'reddit',github:'github',x:'x',docs:'docs',offline:'offline',qa:'qa',postlaunchkit:'postlaunchkit'};
@@ -1118,6 +1172,7 @@ const esc = value => String(value??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':
 const icon = key => icons[key] || '';
 const statuses = {adjust:'Adjust',matched:'Matched',moved:'Stock moved',missed:'Missed',invalid:'Invalid',unknown:'Unknown',duplicate:'Duplicate',collision:'Check SKU'};
 const num = n => n == null ? '—' : n.toLocaleString('en-US');
+const rowText = (n,word='') => num(n)+' '+word+(n===1?'row':'rows');
 const delta = n => n > 0 ? '+' + num(n) : num(n);
 const label = row => '<span class="tag '+row.status+'">'+(row.status === 'adjust' && !state.data.canExport ? 'Difference' : statuses[row.status])+'</span>';
 const needsReview = r => !['matched','adjust'].includes(r.status) || (r.status === 'adjust' && !state.data.canExport);
@@ -1244,7 +1299,7 @@ function details(id){
 function peek(i){
   const t=engine.parse(state.files[i]);
   const line=(r,tag)=>'<tr>'+r.map(v=>'<'+tag+'>'+esc(v.slice(0,160))+(v.length>160?'…':'')+'</'+tag+'>').join('')+'</tr>';
-  openDialog(fileTypes[i],'<p>'+esc(state.names[i])+' · '+num(t.rows.length)+' rows · Showing up to 8 rows</p><div class="filePreview"><table><thead>'+line(t.headers,'th')+'</thead><tbody>'+t.rows.slice(0,8).map(r=>line(r,'td')).join('')+'</tbody></table></div><div class="actions">'+(state.isDemo?btn('downloadSample','Download sample','primary','data-index="'+i+'"'):'')+btn('import',state.isDemo?'Use my files':'Change files')+'</div>',true);
+  openDialog(fileTypes[i],'<p>'+esc(state.names[i])+' · '+rowText(t.rows.length)+' · Showing up to 8 rows</p><div class="filePreview"><table><thead>'+line(t.headers,'th')+'</thead><tbody>'+t.rows.slice(0,8).map(r=>line(r,'td')).join('')+'</tbody></table></div><div class="actions">'+(state.isDemo?btn('downloadSample','Download sample','primary','data-index="'+i+'"'):'')+btn('import',state.isDemo?'Use my files':'Change files')+'</div>',true);
 }
 // A previously exported update can be byte-for-byte identical to a new count.
 // Keep only column evidence in the draft, never a saved confirmation.
@@ -1254,11 +1309,13 @@ function countColumns({headers,rows}){
     const i=headers.indexOf(h);
     return rows.some(row=>row[i].trim()!=='');
   });
-  return {headers,stock,filled};
+  const unit=headers.some((h,i)=>/^(?:uom|unit|units?ofmeasure(?:ment)?|计量单位|計量單位|单位|單位)$/u.test(
+    h.normalize('NFKC').toLowerCase().replace(/[\s_.-]+/gu,'')) && rows.some(row=>row[i].trim()!==''));
+  return {headers,stock,filled,unit};
 }
 function needsSourceCheck(){
   const sheet=draft.sheet;
-  return !!sheet && ((!!sheet.stock.length && (sheet.filled || !draft.mapping.count || sheet.stock.includes(draft.mapping.count))) ||
+  return !!sheet && (sheet.unit || (!!sheet.stock.length && (sheet.filled || !draft.mapping.count || sheet.stock.includes(draft.mapping.count))) ||
     (!!draft.mapping.count && !engine.isKnownCount(draft.mapping.count)));
 }
 function reviewBlocked(){
@@ -1269,8 +1326,9 @@ function resetSource(){
   const custom=draft.mapping.count && !engine.isKnownCount(draft.mapping.count);
   const prior=draft.sheet?.stock.length && (draft.sheet.filled || !draft.mapping.count || draft.sheet.stock.includes(draft.mapping.count));
   $('sourceHint').textContent=[
+    draft.sheet?.unit?'Check the counting unit for each SKU. Six cases and six individual items can mean different quantities. CountRelay does not convert packs.':'',
     prior?'This sheet includes On hand (new). CountRelay cannot tell a new count from a previous Shopify adjustment.':'',
-    custom?'You chose a custom quantity column. Check that it contains absolute physical counts, not changes or stock balances.':''
+    custom?'You chose a custom quantity column. Check that it contains absolute physical counts. Exclude barcodes, identifiers, changes and stock balances.':''
   ].filter(Boolean).join(' ');
   $('confirmSource').checked=false;
   $('confirmSource').disabled=draft.pending.size>0;
@@ -1284,13 +1342,13 @@ function importDialog(fresh=false){
   draft.sheet=draft.files[1]?countColumns(engine.parse(draft.files[1])):null;
   if(fresh && !state.isDemo){draft.files[2]='';draft.names[2]=''}
   openDialog(fresh?'Check a fresh export':'Compare your files',
-    '<p>Start with Shopify <b>Products › Inventory › Export › All states</b>. Then choose a physical count sheet. Use one row per SKU and location.</p>'+
+    '<p>Start with Shopify <b>Products › Inventory › Export › All states</b>. Use one row per SKU and location. Add a fresh physical count sheet. A Stock counts product list with just SKU and Barcode has no counts.</p>'+
     '<p class="fine">Drop a CSV on its row or choose a file. UTF-8 · up to 15 MB and 50,000 rows per file. Processing stays on this device.</p>'+
     fileTypes.map((t,i)=>'<div class="fileLine" data-slot="'+i+'"><span class="doc">'+icon('FileSpreadsheet')+'</span><div><b>'+t+'</b><small id="chosen'+i+'"></small></div><input id="input'+i+'" type="file" hidden accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values">'+btn('pick','Choose','outline','data-index="'+i+'" aria-label="Choose '+t+'"')+(i===2?btn('unpick',icon('X'),'icon','id="dropFresh" aria-label="Remove fresh export"'):'')+'</div>').join('')+
     '<div id="fields"></div><div class="actions">'+btn('countTemplate','Download count template','textlink')+btn('readMapping','Load mapping','textlink')+'<input id="mapfile" type="file" hidden accept=".json"></div>'+
-    '<p class="fine">Check the item and variant against an independent catalog first. Use fresh physical counts. Never paste a report or quantity difference into this sheet. A missing row stays uncounted. Enter 0 only if someone counted zero.</p>'+
+    '<p class="fine">Check the item, variant and unit against an independent catalog. If 3 units arrive and you count 11 in all, enter 11. Never paste delivery quantities, differences or old reports. A missing row stays uncounted. Enter 0 only if someone counted zero.</p>'+
     '<div class="notice" id="sourceCheck" hidden><div id="sourceHint">This sheet includes <b>On hand (new)</b>. CountRelay cannot tell a new count from a previous Shopify adjustment.</div>'+
-    '<label class="choice"><input type="checkbox" id="confirmSource" autocomplete="off" aria-describedby="sourceHint"><span>I verified the absolute unit counts for this stocktake. I excluded previous adjustments, reports and differences.</span></label>'+
+    '<label class="choice"><input type="checkbox" id="confirmSource" autocomplete="off" aria-describedby="sourceHint"><span>I verified the absolute unit counts for this stocktake. Each unit matches the store listing. I excluded barcodes, previous adjustments, reports and differences.</span></label>'+
     btn('replaceCount','Choose a Counted sheet instead','textlink')+'</div>'+errBox+
     '<div class="actions">'+btn('run','Review counts','primary','id="run"')+btn('close','Cancel')+'</div>',true);
   for(let i=0;i<3;i++){
@@ -1359,7 +1417,7 @@ async function loadMapping(){
       const value=data.fields[k];if(value && !headers.includes(value))throw Error('This mapping does not match the count headers. Check '+k+'.');
       if(value)mapping[k]=value;
     }
-    if(mapping.count&&!engine.isCountColumn(mapping.count))throw Error('Choose a physical count column. Balances and report fields cannot be used.');
+    if(mapping.count&&!engine.isCountColumn(mapping.count))throw Error('Choose a physical count column. Barcodes, balances and report fields cannot be used.');
     for (const k of ['sku','location']){
       if(mapping[k]&&!engine.isFieldColumn(k,mapping[k]))throw Error('Select a valid '+(k==='sku'?'SKU':'location')+' column. Product names cannot supply this identifier.');
     }
@@ -1376,13 +1434,17 @@ function run(){
   }catch(ex){error(ex.message);event('review_error')}
 }
 
+function clearFilters(){
+  $('search').value='';$('location').value='';filter='all';page=1;render();
+}
 function exportDialog(){
   const gaps=visibleRows.filter(needsReview).length;
   const ready=visibleRows.filter(r=>r.status==='adjust').length;
-  openDialog('Export this view','<p><b>'+num(visibleRows.length)+' filtered rows</b> across all pages. '+(state.isDemo?'This is sample data. Never import these rows into a store.':'No changes are sent to Shopify.')+'</p>'+
-    '<div class="fileLine"><span class="doc">'+icon('FileDown')+'</span><div><b>Review report</b><small>All visible results, original row numbers and reasons. For review only.</small></div>'+btn('report','Save CSV')+'</div>'+
+  openDialog('Export this view','<p><b>'+rowText(visibleRows.length,'filtered ')+'</b> across all pages. '+(state.isDemo?'This is sample data. Never import these rows into a store.':'No changes are sent to Shopify.')+'</p>'+
+    (visibleRows.length<state.data.rows.length?'<div class="notice">This filter hides '+rowText(state.data.rows.length-visibleRows.length)+'. '+btn('showAllReview','Show all '+num(state.data.rows.length)+' rows','textlink')+'</div>':'')+
+    '<div class="fileLine"><span class="doc">'+icon('FileDown')+'</span><div><b>Review report</b><small>All rows in this view, including verified zeros and missing counts. For review only.</small></div>'+btn('report','Save CSV')+'</div>'+
     '<div class="fileLine"><span class="doc">'+icon('Printer')+'</span><div><b>Blind recount sheet</b><small>'+(gaps?num(gaps)+' exceptions or all rows in this view.':'All rows in this view.')+' Print or save with quantities hidden.</small></div>'+btn('recount','Open','outline',visibleRows.length?'':'disabled')+'</div>'+
-    '<div class="fileLine"><span class="doc">'+icon('FileCheck')+'</span><div><b>Shopify adjustments</b><small>'+(state.data.canExport?num(ready)+' eligible rows. Review and select each change.':'Review only. A complete All states export is required.')+'</small></div>'+btn('adjustments','Review','primary',ready && state.data.canExport?'':'disabled')+'</div>'+
+    '<div class="fileLine"><span class="doc">'+icon('FileCheck')+'</span><div><b>Shopify adjustments</b><small>'+(state.data.canExport?rowText(ready,'eligible ')+'. Review and select each change.':'Review only. A complete All states export is required.')+'</small></div>'+btn('adjustments','Review','primary',ready && state.data.canExport?'':'disabled')+'</div>'+
     '<p class="fine">Reports and individual recounts are free. Adjustment exports for a real store and shared staff use require a one-time license. All demo exports are free.</p><div class="actions">'+btn('license','Team license · $39','textlink')+btn('close','Back to table')+'</div>',true);
   event(state.isDemo?'sample_export_open':'export_open');
 }
@@ -1572,7 +1634,8 @@ document.addEventListener('click',e=>{
       case 'details':details(tr.dataset.id);break;
       case 'stat':$('search').value='';$('location').value='';filter=target.dataset.filter;page=1;render();break;
       case 'filter':filter=target.dataset.filter;page=1;render();break;
-      case 'clear':$('search').value='';$('location').value='';filter='all';page=1;render();break;
+      case 'clear':clearFilters();break;
+      case 'showAllReview':clearFilters();close();toast('All review rows shown. Check the locations, then choose Export.');$('export').focus();break;
       case 'page':page=+to;render();break;
       case 'export':exportDialog();break;
       case 'report':save(state.isDemo?'sample-review.csv':'countrelay-review.csv',engine.exportReport(visibleRows));if(!state.isDemo)event('report');break;

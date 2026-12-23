@@ -10,7 +10,11 @@ For local scripts and agents, the [Node.js review tool](https://github.com/QinGe
 
 [Download the single HTML file](https://github.com/QinGeneral/countrelay/releases/latest/download/CountRelay.html) · [Download the complete kit](https://github.com/QinGeneral/countrelay/releases/latest/download/CountRelay-kit.zip) · [See the example files](sample/)
 
-> **Use v1.1.4 or later.** Check the version in the footer. A saved adjustment file can look identical to a new physical count. Start with fresh shelf counts and never reuse proposed changes as counts. Earlier versions could also accept pasted report rows or miss conflicting product details. Invoice requests and feedback open in a separate tab. Your inventory stays in the original tab.
+> **Use v1.1.5 or later.** Check the version in the footer. A saved adjustment file can look identical to a new physical count. Start with fresh shelf counts and never reuse proposed changes as counts. Earlier versions could also accept pasted report rows or miss conflicting product details. Invoice requests and feedback open in a separate tab. Your inventory stays in the original tab.
+
+**Keep barcodes out of the count.** Earlier builds could let a number from Variant Barcode become a physical quantity through manual mapping. In the count sheet, a recognized barcode shared by different SKUs now holds those rows for review. Codes are compared as text after trimming outer spaces. Keep leading zeros. Check units before confirming a sheet with a Unit or UOM column. CountRelay does not convert cases to pieces.
+
+**Save the full review.** Choose **Export**. If the dialog shows hidden rows, choose **Show all … rows**, check the locations, then reopen **Export**. Under **Review report**, choose **Save CSV**. A verified zero stays 0. A missing count stays empty with status **missed**. A blank cell on an existing count row is **invalid**. Check the locations included in your source files. Items absent from every file cannot appear in this report.
 
 **Check the actual product.** A bowl wearing a valid mug label will scan as a mug. Verify the item, variant and unit against an independent catalog before counting. Product names never substitute for SKU or location. When supplied, conflicting nonblank names in recognized fields such as Title and Product hold the row for review. Check the source lines, including any translation or rename. Missing names and matching labels cannot establish what is on the shelf.
 

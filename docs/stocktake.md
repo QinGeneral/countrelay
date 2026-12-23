@@ -23,6 +23,12 @@ The example uses fictional stock. Never import its files into a store.
 
 For a real count, resolve movement, duplicate rows and identity questions before merging verified numbers into the original count sheet. A recount sheet is never a Shopify import file.
 
+## Save the full report, including zeros
+
+With **Needs review** still selected, choose **Export**. The dialog lists three rows and tells you that seven are hidden. **Save CSV** here would give you just the three. Choose **Show all 10 rows** to return to the table. This clears the filters without downloading anything.
+
+Choose **Export** again. Next to **Review report**, choose **Save CSV**. In the ten data rows, check that MUG-07 has 0 under Counted and HAT-02 has an empty Counted cell with status **missed**. A blank quantity on a submitted count row would instead be **invalid**. Keep the report for review only. Verify the scope of your original exports separately.
+
 ## Preview one adjustment
 
 1. Switch to **Adjustments** and choose **Export**. Beside **Shopify adjustments**, choose **Review**.

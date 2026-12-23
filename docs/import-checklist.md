@@ -9,6 +9,12 @@ Before importing again, save a new **All states** export. Compare the same varia
 5. **Protect unrelated fields.** If a file includes packed dimensions, clearing all four cells can remove stored dimensions. Check consistency for the same variant across locations and bins. Avoid editing unrelated fields when updating quantities.
 6. **Test a small, verified batch.** Check the import preview and then re-export the same variant and location. Keep an audit copy. Never upload a sample, a review report or a blank recount sheet.
 
+## Which CSV do I need?
+
+[Shopify Stock counts](https://help.shopify.com/en/manual/inventory-and-locations/inventory-counts/creating-inventory-counts) can use a CSV of SKUs or barcodes to choose products for a location. That list has no physical quantities. For CountRelay, start with **Products → Inventory → Export → All states** and keep the current and new on-hand columns. CountRelay needs a reliable SKU and exact location for every row. A separate, fresh sheet should record one absolute count per SKU and location.
+
+Never put a scanned code in the quantity column. Verify the label against the item and the counting unit against your catalog. Keep the original sheet if you need to investigate a shared barcode.
+
 ## Worked example
 
 In the [sample](../sample/), SOC-04 opens at 32 units. During the count someone records 30. The latest export says 36. Six units separate the physical count and the latest snapshot, but their timestamps differ. CountRelay flags the row as **Stock moved** and keeps it out of adjustment exports. Check sales, returns, receipts and transfers, then count again. It would be premature to set the store to 30.
