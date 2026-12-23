@@ -10,7 +10,7 @@ For local scripts and agents, the [Node.js review tool](https://github.com/QinGe
 
 [Download the single HTML file](https://github.com/QinGeneral/countrelay/releases/latest/download/CountRelay.html) · [Download the complete kit](https://github.com/QinGeneral/countrelay/releases/latest/download/CountRelay-kit.zip) · [See the example files](sample/)
 
-> **Use v1.1.4 or later.** Check the version in the footer. A saved adjustment file can look identical to a new physical count. Start with fresh shelf counts and never reuse proposed changes as counts. Earlier versions could also accept pasted report rows or miss conflicting product details. The separate invoice page is for requests and feedback only.
+> **Use v1.1.4 or later.** Check the version in the footer. A saved adjustment file can look identical to a new physical count. Start with fresh shelf counts and never reuse proposed changes as counts. Earlier versions could also accept pasted report rows or miss conflicting product details. Invoice requests and feedback open in a separate tab. Your inventory stays in the original tab.
 
 **Check the actual product.** A bowl wearing a valid mug label will scan as a mug. Verify the item, variant and unit against an independent catalog before counting. Product names never substitute for SKU or location. When supplied, conflicting nonblank names in recognized fields such as Title and Product hold the row for review. Check the source lines, including any translation or rename. Missing names and matching labels cannot establish what is on the shelf.
 
