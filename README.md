@@ -10,7 +10,9 @@ For local scripts and agents, the [Node.js review tool](https://github.com/QinGe
 
 [Download the single HTML file](https://github.com/QinGeneral/countrelay/releases/latest/download/CountRelay.html) · [Download the complete kit](https://github.com/QinGeneral/countrelay/releases/latest/download/CountRelay-kit.zip) · [See the example files](sample/)
 
-> **Use v1.1.5 or later.** Check the version in the footer. A saved adjustment file can look identical to a new physical count. Start with fresh shelf counts and never reuse proposed changes as counts. Earlier versions could also accept pasted report rows or miss conflicting product details. Invoice requests and feedback open in a separate tab. Your inventory stays in the original tab.
+> **Use v1.1.6 or later.** Check the version in the footer. A saved adjustment file can look identical to a new physical count. Start with fresh shelf counts and never reuse proposed changes as counts. Earlier versions could also accept pasted report rows or miss conflicting product details. Invoice requests and feedback open in a separate tab. Your inventory stays in the original tab.
+
+**Check the final number.** If stock was 11 and you counted 14, enter 14. A column such as Differens, Avvik or Verschil might show the change of 3. Older versions could accept that column if selected manually or through a saved mapping. Copy only fresh counts into a clean sheet. Check every proposed zero against a physical count. Some systems fill in 0 for unscanned items. CountRelay cannot tell how a zero was created.
 
 **Keep barcodes out of the count.** Earlier builds could let a number from Variant Barcode become a physical quantity through manual mapping. In the count sheet, a recognized barcode shared by different SKUs now holds those rows for review. Codes are compared as text after trimming outer spaces. Keep leading zeros. Check units before confirming a sheet with a Unit or UOM column. CountRelay does not convert cases to pieces.
 

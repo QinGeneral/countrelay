@@ -279,6 +279,10 @@
   const differenceWords = new Set(['difference','differences','diff','variance','delta',
     'diferencia','diferencias','diferenca','diferencas','ajuste','ajustes','variacion',
     'variacao','differenz','bestandsdifferenz','ecart','adjustment','adjustments',
+    // Localized variance labels. A positive change is still not a shelf count.
+    'differens','differenser','avvikelse','avvikelser','avvik','differanse','differanser',
+    'differencer','erotus','erotusmaara','verschil','verschillen','differenza','differenze',
+    'roznica','roznice',
     'aumento','disminucion','acrescimo','reducao','incremento','decremento','change','changes']);
   // Treat units, punctuation and accents as decoration only in this reject
   // check. Never fold a product identifier or auto-select a column this way.
